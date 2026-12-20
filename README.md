@@ -28,12 +28,16 @@ Aplikasi Android pemrosesan audio global (**Global Output Mix — Audio Session 
 - **Limiter Anti-Pecah & Pre-Amp**: Attack `1 ms`, Release `50 ms`, Ratio `10:1` hingga `Limit`, Threshold `-12.0 dB` s/d `0.0 dB` (default `-0.5 dB`), serta Pre-Amp `-12 dB` s/d `+12 dB`.
 - **Deteksi Output Hi-Res (`HiResAudioMonitor.kt`)**: Memantau perangkat output (USB DAC, Wired Headset, Bluetooth LDAC/aptX, Speaker) dan dukungan `192 kHz` / `24-bit`.
 - **Visualizer Bar Post-DSP (`PostDspVisualizerEngine.kt`)**: 30 batang FFT logaritmik real-time dengan *smooth decay* dan *peak-hold*, lengkap dengan penanganan izin `RECORD_AUDIO` yang halus.
-- **AI Smart EQ (`AiEqPresetGenerator.kt`)**: Menggunakan `HttpURLConnection` & `org.json` melalui AI proxy server. Gemini API key disimpan hanya di server, tidak disematkan ke APK; fitur DSP utama tetap berjalan **100% offline** bila proxy belum dikonfigurasi.
+- **AI Smart EQ (`AiEqPresetGenerator.kt`)**: Menggunakan `HttpURLConnection` & `org.json` untuk memanggil Gemini 2.5 Flash. Kunci prioritas berasal dari SharedPreferences, lalu `BuildConfig.GOOGLE_API_KEY`. Fitur DSP tetap berjalan **100% offline** tanpa kunci; hanya pembuatan preset AI yang membutuhkan jaringan dan API key.
 - **Mode Fader Sliders & Touch Draw Curve**: Interpolasi sentuhan halus, tombol *Smooth Curve*, *Reset Flat*, dan tata letak responsif otomatis anti-bertumpuk (Portrait 1 kolom & Landscape/Tablet 2 kolom sejajar).
 
-## Setup AI Proxy Aman
+## Setup GOOGLE_API_KEY
 
-Jangan pernah menuliskan Gemini API key di kode atau APK. Konfigurasikan `GEMINI_API_KEY` hanya sebagai variabel rahasia di server. Endpoint AI membatasi jumlah permintaan per IP dan secara global untuk mengendalikan penggunaan API. Jalankan skrip berikut untuk mengatur URL proxy pada aplikasi Android:
+Jangan commit API key ke source code. Kunci lokal disimpan di `local.properties` (sudah diabaikan Git); setup script meminta kunci secara tersembunyi, mempertahankan `sdk.dir`, dan menawarkan sinkronisasi ke GitHub Secrets jika `gh` serta remote `origin` tersedia. Kunci kustom juga dapat dimasukkan di dialog AI Smart EQ dan disimpan di SharedPreferences.
+
+`GOOGLE_API_KEY` dari `local.properties` dipakai untuk build lokal; GitHub Actions membacanya dari repository secret bernama `GOOGLE_API_KEY`. Catatan: karena aplikasi Android mengirim permintaan langsung ke Gemini, kunci yang disertakan saat build dapat diekstrak dari APK. Batasi penggunaan API key melalui pengaturan Google Cloud dan pantau pemakaiannya.
+
+Untuk build lokal gunakan JDK 17 dan Android SDK 35 (workflow GitHub juga menggunakan JDK 17).
 
 **Linux / macOS:**
 ```bash
@@ -46,7 +50,11 @@ chmod +x setup-api-key.sh
 setup-api-key.bat
 ```
 
-Skrip memastikan `local.properties` dan `*.jks` berada di `.gitignore`, lalu menyimpan `AI_PROXY_URL` di `local.properties` tanpa menghapus `sdk.dir`.
+Untuk mengatur GitHub Secret secara manual dengan GitHub CLI:
+```bash
+gh secret set GOOGLE_API_KEY --repo muhammadrafaalfatih311-collab/Equalizer-30band-Hi-Res-Audio
+```
+CLI akan meminta nilai secret; atau jalankan setup script dan jawab `y` saat ditawari sinkronisasi.
 
 ## Struktur Kode Kotlin
 
@@ -76,7 +84,7 @@ app/src/main/java/
 
 Workflow `.github/workflows/auto-build-release.yml` berjalan otomatis pada setiap `push` ke branch `main`/`master` atau via `workflow_dispatch`:
 - Menyinkronkan `README.md` otomatis via `bash sync-readme.sh` (commit `[skip ci]` bila berubah).
-- Menginjeksi `AI_PROXY_URL` dari GitHub Secrets ke BuildConfig saat build.
+- Menginjeksi `GOOGLE_API_KEY` dari GitHub Secrets ke BuildConfig saat build.
 - **Dual-Signing**: Jika secret `SIGNING_KEY` (base64 `.jks`), `KEY_STORE_PASSWORD`, `ALIAS`, dan `KEY_PASSWORD` tersedia, build menandatangani `.aab` dan `.apk` permanen untuk Google Play. Jika belum diatur, workflow otomatis membuat keystore sementara (`temp-release.jks`).
 - Mengunggah APK/AAB sebagai Actions artifact dan menerbitkan GitHub Release bertag `v<versionName>`; build berikutnya untuk versi yang sama memperbarui asset rilis tersebut.
 

@@ -1,6 +1,5 @@
 package com.rafa.pro30banddsp.dsp
 
-import com.rafa.pro30banddsp.BuildConfig
 import com.rafa.pro30banddsp.model.AiEqResult
 import com.rafa.pro30banddsp.model.DEFAULT_LIMITER_THRESHOLD_DB
 import com.rafa.pro30banddsp.model.EQ_MAX_GAIN_DB
@@ -9,6 +8,7 @@ import com.rafa.pro30banddsp.model.LIMITER_MAX_THRESHOLD_DB
 import com.rafa.pro30banddsp.model.LIMITER_MIN_THRESHOLD_DB
 import com.rafa.pro30banddsp.model.PRE_AMP_MAX_DB
 import com.rafa.pro30banddsp.model.PRE_AMP_MIN_DB
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -18,71 +18,113 @@ import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.URLEncoder
 
-/**
- * Generator preset AI Smart EQ yang memanggil proxy server terpusat.
- * Gemini API key hanya disimpan di server dan tidak pernah ditanamkan ke APK.
- */
 object AiEqPresetGenerator {
-    suspend fun generatePreset(userPrompt: String): Result<AiEqResult> = withContext(Dispatchers.IO) {
-        val proxyUrl = BuildConfig.AI_PROXY_URL.trim().trimEnd('/')
-        if (proxyUrl.isEmpty()) {
-            return@withContext Result.failure(
-                IllegalStateException("AI proxy belum dikonfigurasi untuk aplikasi ini.")
-            )
-        }
+    private const val GEMINI_ENDPOINT =
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
 
-        val cleanedPrompt = userPrompt.trim()
-        if (cleanedPrompt.isEmpty()) {
-            return@withContext Result.failure(
-                IllegalArgumentException("Masukkan deskripsi karakter suara terlebih dahulu.")
-            )
-        }
-
-        val requestJson = JSONObject().apply {
-            put("prompt", cleanedPrompt)
-        }
-
-        var connection: HttpURLConnection? = null
-        try {
-            val url = URL("$proxyUrl/api/ai-eq")
-            connection = (url.openConnection() as HttpURLConnection).apply {
-                requestMethod = "POST"
-                connectTimeout = 12_000
-                readTimeout = 20_000
-                doOutput = true
-                setRequestProperty("Content-Type", "application/json; charset=UTF-8")
-                setRequestProperty("Accept", "application/json")
-            }
-
-            OutputStreamWriter(connection.outputStream, Charsets.UTF_8).use { writer ->
-                writer.write(requestJson.toString())
-            }
-
-            val code = connection.responseCode
-            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
-            val body = stream?.let {
-                BufferedReader(InputStreamReader(it, Charsets.UTF_8)).use { reader ->
-                    reader.readText()
-                }
-            }.orEmpty()
-
-            if (code !in 200..299) {
+    suspend fun generatePreset(userPrompt: String, apiKey: String): Result<AiEqResult> =
+        withContext(Dispatchers.IO) {
+            val cleanedApiKey = apiKey.trim()
+            if (cleanedApiKey.isEmpty()) {
                 return@withContext Result.failure(
-                    RuntimeException("AI proxy mengembalikan HTTP $code.")
+                    IllegalStateException(
+                        "API key Google belum diatur. Isi kunci di dialog AI Smart EQ atau jalankan setup-api-key.sh. DSP tetap dapat digunakan offline."
+                    )
                 )
             }
 
-            val parsed = parseResponseJson(body)
-            Result.success(parsed)
-        } catch (t: Throwable) {
-            Result.failure(
-                RuntimeException("Gagal menghubungi AI Smart EQ: ${t.message ?: "kesalahan jaringan"}")
-            )
-        } finally {
-            connection?.disconnect()
+            val cleanedPrompt = userPrompt.trim()
+            if (cleanedPrompt.isEmpty()) {
+                return@withContext Result.failure(
+                    IllegalArgumentException("Masukkan deskripsi karakter suara terlebih dahulu.")
+                )
+            }
+
+            val requestJson = JSONObject().apply {
+                put(
+                    "contents",
+                    JSONArray().put(
+                        JSONObject().put(
+                            "parts",
+                            JSONArray().put(
+                                JSONObject().put(
+                                    "text",
+                                    """
+                                    Buat preset equalizer audio berdasarkan permintaan ini: $cleanedPrompt
+                                    Kembalikan hanya JSON dengan properti presetName (string), description (string),
+                                    bandGainsDb (array berisi tepat 30 angka dB), preAmpDb (angka dB),
+                                    dan limiterThresholdDb (angka dB).
+                                    """.trimIndent()
+                                )
+                            )
+                        )
+                    )
+                )
+                put(
+                    "generationConfig",
+                    JSONObject().put("responseMimeType", "application/json")
+                )
+            }
+
+            var connection: HttpURLConnection? = null
+            try {
+                val encodedKey = URLEncoder.encode(cleanedApiKey, Charsets.UTF_8.name())
+                val url = URL("$GEMINI_ENDPOINT?key=$encodedKey")
+                connection = (url.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    connectTimeout = 12_000
+                    readTimeout = 20_000
+                    doOutput = true
+                    setRequestProperty("Content-Type", "application/json; charset=UTF-8")
+                    setRequestProperty("Accept", "application/json")
+                }
+
+                OutputStreamWriter(connection.outputStream, Charsets.UTF_8).use { writer ->
+                    writer.write(requestJson.toString())
+                }
+
+                val code = connection.responseCode
+                val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+                val body = stream?.let {
+                    BufferedReader(InputStreamReader(it, Charsets.UTF_8)).use { reader ->
+                        reader.readText()
+                    }
+                }.orEmpty()
+
+                if (code !in 200..299) {
+                    val message = runCatching {
+                        JSONObject(body).getJSONObject("error").optString("message")
+                    }.getOrNull().orEmpty()
+                    return@withContext Result.failure(
+                        RuntimeException(
+                            if (message.isNotBlank()) "Gemini API: $message"
+                            else "Gemini API mengembalikan HTTP $code."
+                        )
+                    )
+                }
+
+                val responseText = JSONObject(body)
+                    .getJSONArray("candidates")
+                    .getJSONObject(0)
+                    .getJSONObject("content")
+                    .getJSONArray("parts")
+                    .getJSONObject(0)
+                    .getString("text")
+                Result.success(parseResponseJson(responseText))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Result.failure(
+                    RuntimeException(
+                        "Gagal menghubungi AI Smart EQ: ${e.message ?: "kesalahan jaringan"}"
+                    )
+                )
+            } finally {
+                connection?.disconnect()
+            }
         }
-    }
 
     private fun parseResponseJson(rawResponse: String): AiEqResult {
         val eqJson = JSONObject(rawResponse)

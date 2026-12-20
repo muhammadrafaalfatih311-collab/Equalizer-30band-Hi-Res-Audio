@@ -2,6 +2,7 @@ package com.rafa.pro30banddsp.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.rafa.pro30banddsp.BuildConfig
 import com.rafa.pro30banddsp.model.DEFAULT_LIMITER_THRESHOLD_DB
 import com.rafa.pro30banddsp.model.EQ_MAX_GAIN_DB
 import com.rafa.pro30banddsp.model.EQ_MIN_GAIN_DB
@@ -71,6 +72,17 @@ class DspPreferences(context: Context) {
 
     fun getActivePresetId(): String = prefs.getString(KEY_ACTIVE_PRESET_ID, "flat") ?: "flat"
 
+    fun saveCustomGoogleApiKey(apiKey: String) {
+        prefs.edit().putString(KEY_CUSTOM_GOOGLE_API_KEY, apiKey.trim()).apply()
+    }
+
+    fun getCustomGoogleApiKey(): String =
+        prefs.getString(KEY_CUSTOM_GOOGLE_API_KEY, "")?.trim().orEmpty()
+
+    fun getGoogleApiKey(): String =
+        getCustomGoogleApiKey().takeIf { it.isNotEmpty() }
+            ?: BuildConfig.GOOGLE_API_KEY.trim()
+
     companion object {
         private const val PREFS_NAME = "pro_30_band_global_dsp_prefs"
         private const val KEY_MASTER_ENABLED = "master_enabled"
@@ -79,5 +91,6 @@ class DspPreferences(context: Context) {
         private const val KEY_LIMITER_THRESHOLD_DB = "limiter_threshold_db"
         private const val KEY_LIMITER_RATIO = "limiter_ratio"
         private const val KEY_ACTIVE_PRESET_ID = "active_preset_id"
+        private const val KEY_CUSTOM_GOOGLE_API_KEY = "custom_google_api_key"
     }
 }

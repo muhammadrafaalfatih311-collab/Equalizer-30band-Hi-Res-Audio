@@ -90,7 +90,7 @@ jobs:
 
       - name: Build Signed Release APK & AAB
         env:
-          AI_PROXY_URL: ${{ secrets.AI_PROXY_URL }}
+          GOOGLE_API_KEY: ${{ secrets.GOOGLE_API_KEY }}
         run: |
           run_build() {
             if [[ -f "./gradlew" ]]; then

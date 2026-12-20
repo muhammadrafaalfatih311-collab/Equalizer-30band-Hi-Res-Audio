@@ -153,12 +153,17 @@ class MainActivity : ComponentActivity() {
                         isGenerating = aiGenerating,
                         errorMessage = aiError,
                         lastResult = aiLastResult,
+                        customApiKey = preferences.getCustomGoogleApiKey(),
                         onDismiss = { showAiDialog = false },
+                        onCustomApiKeyChange = preferences::saveCustomGoogleApiKey,
                         onGenerate = { prompt ->
                             scope.launch {
                                 aiGenerating = true
                                 aiError = null
-                                val result = AiEqPresetGenerator.generatePreset(userPrompt = prompt)
+                                val result = AiEqPresetGenerator.generatePreset(
+                                    userPrompt = prompt,
+                                    apiKey = preferences.getGoogleApiKey()
+                                )
                                 aiGenerating = false
                                 result.onSuccess { eq ->
                                     aiLastResult = eq

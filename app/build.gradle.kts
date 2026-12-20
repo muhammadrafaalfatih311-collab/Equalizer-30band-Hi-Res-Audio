@@ -6,15 +6,15 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-fun readBuildString(name: String): String {
+fun readGoogleApiKey(): String {
     val localPropsFile = rootProject.file("local.properties")
     if (localPropsFile.exists()) {
         val props = Properties()
         localPropsFile.inputStream().use { props.load(it) }
-        val value = props.getProperty(name)?.trim()
+        val value = props.getProperty("GOOGLE_API_KEY")?.trim()
         if (!value.isNullOrEmpty()) return value
     }
-    return System.getenv(name)?.trim().orEmpty()
+    return System.getenv("GOOGLE_API_KEY")?.trim().orEmpty()
 }
 
 fun escapeBuildConfigString(value: String): String {
@@ -25,7 +25,7 @@ fun escapeBuildConfigString(value: String): String {
         .replace("\r", "")
 }
 
-val aiProxyUrl = escapeBuildConfigString(readBuildString("AI_PROXY_URL"))
+val googleApiKey = escapeBuildConfigString(readGoogleApiKey())
 
 android {
     namespace = "com.rafa.pro30banddsp"
@@ -43,7 +43,7 @@ android {
             useSupportLibrary = true
         }
 
-        buildConfigField("String", "AI_PROXY_URL", "\"$aiProxyUrl\"")
+        buildConfigField("String", "GOOGLE_API_KEY", "\"$googleApiKey\"")
     }
 
     signingConfigs {
