@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   Info,
   PenTool,
@@ -100,6 +100,57 @@ function CopyCommand({ label, command }: { label: string; command: string }) {
       >
         {copied ? <Check className="w-3.5 h-3.5 text-[#39FF14]" /> : <Copy className="w-3.5 h-3.5" />}
       </button>
+    </div>
+  );
+}
+
+interface RotaryKnobProps {
+  label: string;
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  displayValue: string;
+  color: string;
+  onChange: (value: number) => void;
+}
+
+function RotaryKnob({
+  label,
+  value,
+  min,
+  max,
+  step,
+  displayValue,
+  color,
+  onChange,
+}: RotaryKnobProps) {
+  const normalized = ((value - min) / (max - min)) * 270 - 135;
+  return (
+    <div className="flex flex-col items-center gap-1.5">
+      <span className="text-[11px] text-[#93A4C3] text-center">{label}</span>
+      <div
+        className="rotary-knob"
+        style={{ ['--knob-color' as string]: color } as CSSProperties}
+      >
+        <input
+          className="rotary-knob-input"
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={value}
+          aria-label={label}
+          onChange={(event) => onChange(Number(event.target.value))}
+        />
+        <span
+          className="rotary-knob-indicator"
+          style={{ transform: `translate(-50%, -50%) rotate(${normalized}deg)` }}
+        />
+      </div>
+      <span className="font-mono text-xs tabular-nums" style={{ color }}>
+        {displayValue}
+      </span>
     </div>
   );
 }
@@ -416,51 +467,26 @@ export default function App() {
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <label htmlFor="limiter-threshold-slider" className="text-[#CBD5E1]">
-                      Limiter Threshold
-                    </label>
-                    <span
-                      className={`font-mono tabular-nums ${
-                        limiterActive ? 'text-[#FF5272]' : 'text-[#FF007F]'
-                      }`}
-                    >
-                      {limiterThresholdDb.toFixed(1)} dB
-                    </span>
-                  </div>
-                  <input
-                    id="limiter-threshold-slider"
-                    type="range"
+                <div className="grid grid-cols-2 gap-4 pt-1">
+                  <RotaryKnob
+                    label="Limiter Threshold"
+                    value={limiterThresholdDb}
                     min={LIMITER_MIN_THRESHOLD_DB}
                     max={LIMITER_MAX_THRESHOLD_DB}
                     step={0.1}
-                    value={limiterThresholdDb}
-                    style={{ ['--thumb-color' as string]: '#FF007F' }}
-                    onChange={(e) => setLimiterThresholdDb(roundTenth(parseFloat(e.target.value)))}
-                    className="dsp-slider-h w-full"
+                    displayValue={`${limiterThresholdDb.toFixed(1)} dB`}
+                    color={limiterActive ? '#FF5272' : '#FF007F'}
+                    onChange={(value) => setLimiterThresholdDb(roundTenth(value))}
                   />
-                </div>
-
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <label htmlFor="limiter-ratio-slider" className="text-[#CBD5E1]">
-                      Limiter Ratio
-                    </label>
-                    <span className="font-mono text-[#39FF14] tabular-nums">
-                      {limiterRatio >= 95 ? 'LIMIT' : `${Math.round(limiterRatio)}:1`}
-                    </span>
-                  </div>
-                  <input
-                    id="limiter-ratio-slider"
-                    type="range"
+                  <RotaryKnob
+                    label="Limiter Ratio"
+                    value={limiterRatio}
                     min={10}
                     max={100}
                     step={5}
-                    value={limiterRatio}
-                    style={{ ['--thumb-color' as string]: '#39FF14' }}
-                    onChange={(e) => setLimiterRatio(parseFloat(e.target.value))}
-                    className="dsp-slider-h w-full"
+                    displayValue={limiterRatio >= 95 ? 'LIMIT' : `${Math.round(limiterRatio)}:1`}
+                    color="#39FF14"
+                    onChange={setLimiterRatio}
                   />
                 </div>
               </section>

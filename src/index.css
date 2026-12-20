@@ -89,6 +89,55 @@ input[type="range"].dsp-slider-h::-moz-range-thumb {
   border: 2px solid #06080D;
 }
 
+.rotary-knob {
+  --knob-color: #FF007F;
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 9999px;
+  border: 5px solid #202A3D;
+  background:
+    radial-gradient(circle at 50% 50%, #151B28 0 58%, #0F131D 59% 100%);
+  box-shadow:
+    inset 0 0 12px rgba(0, 0, 0, 0.75),
+    0 0 14px color-mix(in srgb, var(--knob-color) 28%, transparent);
+}
+
+.rotary-knob::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 9999px;
+  border: 1px solid color-mix(in srgb, var(--knob-color) 35%, transparent);
+}
+
+.rotary-knob-indicator {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--knob-color);
+  transform-origin: 50% 50%;
+  margin-top: -22px;
+  box-shadow: 0 0 9px var(--knob-color);
+}
+
+.rotary-knob-input {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: grab;
+}
+
+.rotary-knob-input:active {
+  cursor: grabbing;
+}
+
 /* Thin subtle scrollbars for 30-band fader rack and source explorer */
 .dsp-scroll::-webkit-scrollbar {
   height: 6px;

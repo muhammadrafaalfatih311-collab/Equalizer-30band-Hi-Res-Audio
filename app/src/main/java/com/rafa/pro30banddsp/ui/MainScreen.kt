@@ -2,7 +2,10 @@ package com.rafa.pro30banddsp.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -14,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,6 +45,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.rafa.pro30banddsp.model.BUILT_IN_PRESETS
 import com.rafa.pro30banddsp.model.DspUiState
@@ -484,52 +493,118 @@ private fun DynamicsControlPanel(
             )
         }
 
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("Limiter Threshold", style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    text = String.format("%.1f dB", limiterThresholdDb),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (limiterActive) NeonPalette.LaserRed else NeonPalette.Magenta
-                )
-            }
-            Slider(
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceEvenly
+        ) {
+            RotaryKnob(
+                label = "Limiter Threshold",
+                valueText = String.format("%.1f dB", limiterThresholdDb),
                 value = limiterThresholdDb,
-                onValueChange = onLimiterThresholdChange,
                 valueRange = LIMITER_MIN_THRESHOLD_DB..LIMITER_MAX_THRESHOLD_DB,
-                colors = SliderDefaults.colors(
-                    thumbColor = NeonPalette.Magenta,
-                    activeTrackColor = NeonPalette.Magenta,
-                    inactiveTrackColor = NeonPalette.Hairline
-                )
+                step = 0.1f,
+                color = if (limiterActive) NeonPalette.LaserRed else NeonPalette.Magenta,
+                onValueChange = onLimiterThresholdChange
+            )
+            RotaryKnob(
+                label = "Limiter Ratio",
+                valueText = if (limiterRatio >= 95f) "LIMIT" else "${limiterRatio.toInt()}:1",
+                value = limiterRatio,
+                valueRange = 10f..100f,
+                step = 5f,
+                color = NeonPalette.Lime,
+                onValueChange = onLimiterRatioChange
             )
         }
+    }
+}
 
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("Limiter Ratio (Attack 1ms / Release 50ms)", style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    text = if (limiterRatio >= 95f) "LIMIT" else "${limiterRatio.toInt()}:1",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = NeonPalette.Lime
+@Composable
+private fun RotaryKnob(
+    label: String,
+    valueText: String,
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    step: Float,
+    color: androidx.compose.ui.graphics.Color,
+    onValueChange: (Float) -> Unit
+) {
+    val normalized = ((value - valueRange.start) / (valueRange.endInclusive - valueRange.start)).coerceIn(0f, 1f)
+    val rangeSpan = valueRange.endInclusive - valueRange.start
+
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.padding(horizontal = 4.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = NeonPalette.TextSecondary
+        )
+        Box(
+            modifier = Modifier
+                .size(72.dp)
+                .pointerInput(valueRange.start, valueRange.endInclusive, step) {
+                    detectDragGestures { change, dragAmount ->
+                        change.consume()
+                        val sensitivity = rangeSpan / 180f
+                        val raw = value + ((dragAmount.x - dragAmount.y) * sensitivity)
+                        val stepped = valueRange.start +
+                            ((raw - valueRange.start) / step).toInt().toFloat() * step
+                        onValueChange(stepped.coerceIn(valueRange.start, valueRange.endInclusive))
+                    }
+                },
+            contentAlignment = Alignment.Center
+        ) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val strokeWidth = 5.dp.toPx()
+                val radius = size.minDimension / 2f - strokeWidth
+                drawArc(
+                    color = NeonPalette.Hairline,
+                    startAngle = 135f,
+                    sweepAngle = 270f,
+                    useCenter = false,
+                    topLeft = Offset(center.x - radius, center.y - radius),
+                    size = Size(radius * 2f, radius * 2f),
+                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                )
+                drawArc(
+                    color = color,
+                    startAngle = 135f,
+                    sweepAngle = 270f * normalized,
+                    useCenter = false,
+                    topLeft = Offset(center.x - radius, center.y - radius),
+                    size = Size(radius * 2f, radius * 2f),
+                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                )
+                drawCircle(
+                    color = NeonPalette.CardSurfaceElevated,
+                    radius = radius * 0.72f,
+                    center = center
+                )
+                drawCircle(
+                    color = color.copy(alpha = 0.14f),
+                    radius = radius * 0.68f,
+                    center = center
+                )
+                val angleDegrees = 135f + 270f * normalized
+                val angleRadians = Math.toRadians(angleDegrees.toDouble()).toFloat()
+                val indicatorRadius = radius * 0.48f
+                drawCircle(
+                    color = color,
+                    radius = 4.dp.toPx(),
+                    center = Offset(
+                        center.x + kotlin.math.cos(angleRadians) * indicatorRadius,
+                        center.y + kotlin.math.sin(angleRadians) * indicatorRadius
+                    )
                 )
             }
-            Slider(
-                value = limiterRatio,
-                onValueChange = onLimiterRatioChange,
-                valueRange = 10f..100f,
-                colors = SliderDefaults.colors(
-                    thumbColor = NeonPalette.Lime,
-                    activeTrackColor = NeonPalette.Lime,
-                    inactiveTrackColor = NeonPalette.Hairline
-                )
-            )
         }
+        Text(
+            text = valueText,
+            style = MaterialTheme.typography.labelMedium,
+            color = color
+        )
     }
 }
