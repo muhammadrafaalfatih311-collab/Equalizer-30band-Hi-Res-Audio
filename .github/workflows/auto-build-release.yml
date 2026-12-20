@@ -64,6 +64,7 @@ jobs:
             echo "KEYSTORE_PASSWORD=${KEY_STORE_PASSWORD}" >> "$GITHUB_ENV"
             echo "KEY_ALIAS=${ALIAS}" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=${KEY_PASSWORD}" >> "$GITHUB_ENV"
+            echo "SIGNING_MODE=permanent" >> "$GITHUB_ENV"
           else
             echo "Permanent signing secrets not configured; generating temp-release.jks."
             TEMP_PASS="temp-$(date +%s)"
@@ -80,18 +81,47 @@ jobs:
             echo "KEYSTORE_PASSWORD=${TEMP_PASS}" >> "$GITHUB_ENV"
             echo "KEY_ALIAS=temp-key" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=${TEMP_PASS}" >> "$GITHUB_ENV"
+            echo "SIGNING_MODE=temporary" >> "$GITHUB_ENV"
           fi
 
       - name: Build Signed Release APK & AAB
         env:
           AI_PROXY_URL: ${{ secrets.AI_PROXY_URL }}
         run: |
-          if [[ -f "./gradlew" ]]; then
-            chmod +x ./gradlew
-            ./gradlew assembleRelease bundleRelease --stacktrace
-          else
-            gradle assembleRelease bundleRelease --stacktrace
+          run_build() {
+            if [[ -f "./gradlew" ]]; then
+              chmod +x ./gradlew
+              ./gradlew assembleRelease bundleRelease --stacktrace
+            else
+              gradle assembleRelease bundleRelease --stacktrace
+            fi
+          }
+
+          if [[ "${SIGNING_MODE}" != "permanent" ]]; then
+            run_build
+            exit $?
           fi
+
+          if run_build; then
+            exit 0
+          fi
+
+          echo "Build with permanent signing failed; retrying with a temporary keystore."
+          TEMP_PASS="temp-$(date +%s)"
+          keytool -genkeypair -v \
+            -keystore "${GITHUB_WORKSPACE}/temp-release.jks" \
+            -storepass "${TEMP_PASS}" \
+            -alias "temp-key" \
+            -keypass "${TEMP_PASS}" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 365 \
+            -dname "CN=PRO 30-BAND GLOBAL DSP, OU=Audio DSP, O=RAFA, L=Jakarta, S=JK, C=ID"
+          export KEYSTORE_FILE="${GITHUB_WORKSPACE}/temp-release.jks"
+          export KEYSTORE_PASSWORD="${TEMP_PASS}"
+          export KEY_ALIAS="temp-key"
+          export KEY_PASSWORD="${TEMP_PASS}"
+          run_build
 
       - name: Upload Release Artifacts
         uses: actions/upload-artifact@v4
