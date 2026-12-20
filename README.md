@@ -88,6 +88,12 @@ Workflow `.github/workflows/auto-build-release.yml` berjalan otomatis pada setia
 - **Dual-Signing**: Jika secret `SIGNING_KEY` (base64 `.jks`), `KEY_STORE_PASSWORD`, `ALIAS`, dan `KEY_PASSWORD` tersedia, build menandatangani `.aab` dan `.apk` permanen untuk Google Play. Jika belum diatur, workflow otomatis membuat keystore sementara (`temp-release.jks`).
 - Mengunggah APK/AAB sebagai Actions artifact dan menerbitkan GitHub Release bertag `v<versionName>`; build berikutnya untuk versi yang sama memperbarui asset rilis tersebut.
 
+Setiap workflow rilis otomatis menjalankan `release-version.sh patch`, menaikkan versi patch dan `versionCode`, lalu meng-commit versi serta README ke branch pemicu sebelum build. Untuk menyiapkan build lokal di luar Actions, jalankan skrip manual; jika perubahan itu kemudian dipush ke branch pemicu, workflow akan menaikkan versi lagi untuk rilis otomatis:
+```bash
+./release-version.sh
+```
+Gunakan `minor` atau `major` untuk mereset bagian versi yang lebih kecil; `--dry-run` hanya menampilkan versi berikutnya tanpa mengubah file. Windows dapat menggunakan `release-version.bat patch` (membutuhkan Git Bash atau WSL). Skrip membutuhkan Python 3 dan Node.js, serta menyinkronkan versi di README; push berikutnya memicu workflow rilis.
+
 ---
 
 **Created & Engineered by RAFA**
