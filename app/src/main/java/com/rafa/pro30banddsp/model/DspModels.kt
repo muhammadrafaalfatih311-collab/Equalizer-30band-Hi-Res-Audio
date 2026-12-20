@@ -86,8 +86,7 @@ data class DspUiState(
     val engineUsingFallback: Boolean = false,
     val visualizerGranted: Boolean = false,
     val visualizerLevels: List<Float> = List(30) { 0f },
-    val visualizerPeaks: List<Float> = List(30) { 0f },
-    val hasApiKey: Boolean = false
+    val visualizerPeaks: List<Float> = List(30) { 0f }
 )
 
 val BUILT_IN_PRESETS: List<EqPreset> = listOf(

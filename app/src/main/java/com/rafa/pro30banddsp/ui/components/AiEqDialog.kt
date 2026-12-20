@@ -16,11 +16,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,35 +33,25 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
-import com.rafa.pro30banddsp.BuildConfig
 import com.rafa.pro30banddsp.model.AiEqResult
 import com.rafa.pro30banddsp.ui.theme.NeonPalette
 import com.rafa.pro30banddsp.ui.theme.neonGlow
 
 /**
- * Dialog terpadu untuk AI Smart EQ Preset Generator dan pengaturan opsional
- * Google API Key kustom (SharedPreferences) jika tidak diinjeksi saat build.
+ * Dialog untuk AI Smart EQ Preset Generator melalui AI proxy server.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AiEqDialog(
-    initialTabIsKeySettings: Boolean,
-    savedCustomApiKey: String,
     isGenerating: Boolean,
     errorMessage: String?,
     lastResult: AiEqResult?,
     onDismiss: () -> Unit,
     onGenerate: (prompt: String) -> Unit,
-    onSaveApiKey: (apiKey: String) -> Unit,
-    onClearApiKey: () -> Unit
 ) {
     var promptText by remember { mutableStateOf("") }
-    var apiKeyInput by remember { mutableStateOf(savedCustomApiKey) }
-    var showKeySection by remember { mutableStateOf(initialTabIsKeySettings) }
-    val buildConfigKeyReady = BuildConfig.GOOGLE_API_KEY.isNotBlank()
 
     val examplePrompts = listOf(
         "Bass dalam untuk EDM tapi vokal tetap jernih",
@@ -93,12 +81,12 @@ fun AiEqDialog(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Icon(
-                        imageVector = if (showKeySection) Icons.Rounded.Key else Icons.Rounded.AutoAwesome,
+                        imageVector = Icons.Rounded.AutoAwesome,
                         contentDescription = null,
-                        tint = if (showKeySection) NeonPalette.Cyan else NeonPalette.Purple
+                        tint = NeonPalette.Purple
                     )
                     Text(
-                        text = if (showKeySection) "PENGATURAN GOOGLE API KEY" else "AI SMART EQ GENERATOR",
+                        text = "AI SMART EQ GENERATOR",
                         style = MaterialTheme.typography.titleMedium
                     )
                 }
@@ -111,22 +99,8 @@ fun AiEqDialog(
                 }
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilterChip(
-                    selected = !showKeySection,
-                    onClick = { showKeySection = false },
-                    label = { Text("AI EQ Preset") }
-                )
-                FilterChip(
-                    selected = showKeySection,
-                    onClick = { showKeySection = true },
-                    label = { Text("API Key") }
-                )
-            }
-
             HorizontalDivider(color = NeonPalette.Hairline)
 
-            if (!showKeySection) {
                 Text(
                     text = "Jelaskan karakter suara yang diinginkan. Gemini akan menghasilkan 30 nilai gain dB, Pre-Amp, dan Limiter Threshold.",
                     style = MaterialTheme.typography.bodyMedium
@@ -216,51 +190,6 @@ fun AiEqDialog(
                         )
                     } else {
                         Text(text = "Buat & Terapkan Kurva 30-Band")
-                    }
-                }
-            } else {
-                Text(
-                    text = if (buildConfigKeyReady) {
-                        "BuildConfig.GOOGLE_API_KEY terdeteksi dari konfigurasi build. Anda tetap dapat menimpanya secara lokal di perangkat ini."
-                    } else {
-                        "Belum ada BuildConfig.GOOGLE_API_KEY. Mesin DSP tetap bekerja 100% offline. Masukkan kunci Gemini opsional di bawah untuk mengaktifkan AI Smart EQ."
-                    },
-                    style = MaterialTheme.typography.bodyMedium
-                )
-
-                OutlinedTextField(
-                    value = apiKeyInput,
-                    onValueChange = { apiKeyInput = it },
-                    label = { Text("Google API Key (SharedPreferences)") },
-                    visualTransformation = PasswordVisualTransformation(),
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    OutlinedButton(
-                        onClick = {
-                            apiKeyInput = ""
-                            onClearApiKey()
-                        },
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("Hapus Kunci")
-                    }
-                    Button(
-                        onClick = { onSaveApiKey(apiKeyInput) },
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = NeonPalette.Cyan,
-                            contentColor = NeonPalette.ObsidianBg
-                        ),
-                        modifier = Modifier.weight(1f),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("Simpan")
                     }
                 }
             }

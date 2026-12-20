@@ -569,14 +569,12 @@ export default function App() {
               <div className="flex items-center gap-2.5">
                 <ShieldCheck className="w-5 h-5 text-[#39FF14]" />
                 <h2 className="text-base font-bold text-[#EAF2FF]">
-                  Setup Google API Key Aman (Android)
+                  Setup AI Proxy Aman (Android)
                 </h2>
               </div>
               <p className="text-sm text-[#93A4C3] leading-relaxed">
-                Pada proyek Android, <code className="text-[#00F3FF]">app/build.gradle.kts</code> membaca{' '}
-                <code className="text-[#00F3FF]">GOOGLE_API_KEY</code> dari{' '}
-                <code className="text-[#00F3FF]">local.properties</code> lalu fallback ke environment variable{' '}
-                <code className="text-[#00F3FF]">GOOGLE_API_KEY</code>. Kunci tidak pernah di-hardcode di kode sumber.
+                Aplikasi Android hanya membaca URL AI proxy dari <code className="text-[#00F3FF]">AI_PROXY_URL</code>.
+                Gemini API key disimpan di server, tidak ditanamkan ke APK atau perangkat.
               </p>
 
               <div className="space-y-2.5">
@@ -595,7 +593,7 @@ export default function App() {
               </div>
               <p className="text-sm text-[#93A4C3] leading-relaxed">
                 Workflow <code className="text-[#00F3FF]">.github/workflows/auto-build-release.yml</code> berjalan otomatis pada push ke branch{' '}
-                <code className="text-[#00F3FF]">main</code>/<code className="text-[#00F3FF]">master</code> dengan JDK 17, Android SDK, caching Gradle, sinkronisasi README otomatis (<code className="text-[#00F3FF]">[skip ci]</code>), dan injeksi <code className="text-[#00F3FF]">GOOGLE_API_KEY</code>.
+                <code className="text-[#00F3FF]">main</code>/<code className="text-[#00F3FF]">master</code> dengan JDK 17, Android SDK, caching Gradle, sinkronisasi README otomatis (<code className="text-[#00F3FF]">[skip ci]</code>), dan injeksi URL AI proxy.
               </p>
 
               <dl className="divide-y divide-[#202A3D] text-xs font-mono">

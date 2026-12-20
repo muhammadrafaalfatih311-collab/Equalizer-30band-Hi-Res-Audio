@@ -129,6 +129,12 @@ async function startServer() {
   const app = express();
   app.use(express.json({ limit: '1mb' }));
 
+  const aiRateLimit = new Map<string, { count: number; resetAt: number }>();
+  const globalRateLimit = {
+    count: 0,
+    resetAt: Date.now() + 60 * 60 * 1000,
+  };
+
   app.get('/api/android-files', (_req: Request, res: Response) => {
     try {
       const files = listAndroidProjectFiles();
@@ -193,6 +199,39 @@ async function startServer() {
         });
         return;
       }
+
+      const now = Date.now();
+      const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+      const clientWindowMs = 15 * 60 * 1000;
+      const clientLimit = Number(process.env.AI_PROXY_RATE_LIMIT) || 20;
+      const globalWindowMs = 60 * 60 * 1000;
+      const globalLimit = Number(process.env.AI_PROXY_GLOBAL_RATE_LIMIT) || 100;
+      for (const [ip, state] of aiRateLimit) {
+        if (state.resetAt <= now) aiRateLimit.delete(ip);
+      }
+
+      const clientState = aiRateLimit.get(clientIp);
+      if (clientState && clientState.resetAt > now && clientState.count >= clientLimit) {
+        res.setHeader('Retry-After', Math.ceil((clientState.resetAt - now) / 1000));
+        res.status(429).json({ error: 'Terlalu banyak permintaan AI. Silakan coba lagi nanti.' });
+        return;
+      }
+      if (globalRateLimit.resetAt <= now) {
+        globalRateLimit.count = 0;
+        globalRateLimit.resetAt = now + globalWindowMs;
+      }
+      if (globalRateLimit.count >= globalLimit) {
+        res.setHeader('Retry-After', Math.ceil((globalRateLimit.resetAt - now) / 1000));
+        res.status(429).json({ error: 'Kuota permintaan AI sementara telah tercapai. Silakan coba lagi nanti.' });
+        return;
+      }
+
+      if (!clientState || clientState.resetAt <= now) {
+        aiRateLimit.set(clientIp, { count: 1, resetAt: now + clientWindowMs });
+      } else {
+        clientState.count += 1;
+      }
+      globalRateLimit.count += 1;
 
       const systemInstruction = `Anda adalah Senior Android Audio & Mastering DSP Engineer.
 Rancang kurva Equalizer 30-band ISO 1/3 oktaf untuk pita frekuensi berikut (Hz):
@@ -263,8 +302,8 @@ Aturan akustik wajib:
         limiterThresholdDb,
       });
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Gagal memproses permintaan AI Smart EQ.';
-      res.status(500).json({ error: message });
+      console.error('AI Smart EQ request failed:', error);
+      res.status(500).json({ error: 'Gagal memproses permintaan AI Smart EQ.' });
     }
   });
 

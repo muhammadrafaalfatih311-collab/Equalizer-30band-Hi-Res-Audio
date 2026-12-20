@@ -10,25 +10,11 @@ import com.rafa.pro30banddsp.model.LIMITER_MIN_THRESHOLD_DB
 import com.rafa.pro30banddsp.model.PRE_AMP_MAX_DB
 import com.rafa.pro30banddsp.model.PRE_AMP_MIN_DB
 
-/**
- * Penyimpanan lokal ringan berbasis SharedPreferences untuk pengaturan DSP dan
- * kunci API kustom opsional yang diatur langsung oleh pengguna.
- */
+/** Penyimpanan lokal ringan berbasis SharedPreferences untuk pengaturan DSP. */
 class DspPreferences(context: Context) {
 
     private val prefs: SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-
-    fun saveCustomApiKey(apiKey: String) {
-        prefs.edit().putString(KEY_CUSTOM_GEMINI_API_KEY, apiKey.trim()).apply()
-    }
-
-    fun getCustomApiKey(): String =
-        prefs.getString(KEY_CUSTOM_GEMINI_API_KEY, "").orEmpty().trim()
-
-    fun clearCustomApiKey() {
-        prefs.edit().remove(KEY_CUSTOM_GEMINI_API_KEY).apply()
-    }
 
     fun saveMasterEnabled(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_MASTER_ENABLED, enabled).apply()
@@ -87,7 +73,6 @@ class DspPreferences(context: Context) {
 
     companion object {
         private const val PREFS_NAME = "pro_30_band_global_dsp_prefs"
-        private const val KEY_CUSTOM_GEMINI_API_KEY = "custom_google_api_key"
         private const val KEY_MASTER_ENABLED = "master_enabled"
         private const val KEY_BAND_GAINS = "band_gains_db"
         private const val KEY_PRE_AMP_DB = "pre_amp_db"

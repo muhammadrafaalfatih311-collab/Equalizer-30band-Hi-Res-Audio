@@ -46,7 +46,6 @@ class MainActivity : ComponentActivity() {
 
     private var uiState by mutableStateOf(DspUiState())
     private var showAiDialog by mutableStateOf(false)
-    private var openApiKeyTab by mutableStateOf(false)
     private var showAboutDialog by mutableStateOf(false)
     private var aiGenerating by mutableStateOf(false)
     private var aiError by mutableStateOf<String?>(null)
@@ -97,8 +96,7 @@ class MainActivity : ComponentActivity() {
             preAmpDb = preferences.getPreAmpDb(),
             limiterThresholdDb = preferences.getLimiterThresholdDb(),
             limiterRatio = preferences.getLimiterRatio(),
-            activePresetId = preferences.getActivePresetId(),
-            hasApiKey = AiEqPresetGenerator.resolveEffectiveApiKey(preferences.getCustomApiKey()).isNotEmpty()
+            activePresetId = preferences.getActivePresetId()
         )
 
         hiResMonitor = HiResAudioMonitor(this) { format ->
@@ -144,12 +142,6 @@ class MainActivity : ComponentActivity() {
                         audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                     },
                     onOpenAiEqDialog = {
-                        openApiKeyTab = false
-                        aiError = null
-                        showAiDialog = true
-                    },
-                    onOpenApiKeyDialog = {
-                        openApiKeyTab = true
                         aiError = null
                         showAiDialog = true
                     },
@@ -158,8 +150,6 @@ class MainActivity : ComponentActivity() {
 
                 if (showAiDialog) {
                     AiEqDialog(
-                        initialTabIsKeySettings = openApiKeyTab,
-                        savedCustomApiKey = preferences.getCustomApiKey(),
                         isGenerating = aiGenerating,
                         errorMessage = aiError,
                         lastResult = aiLastResult,
@@ -168,10 +158,7 @@ class MainActivity : ComponentActivity() {
                             scope.launch {
                                 aiGenerating = true
                                 aiError = null
-                                val result = AiEqPresetGenerator.generatePreset(
-                                    userPrompt = prompt,
-                                    customApiKey = preferences.getCustomApiKey()
-                                )
+                                val result = AiEqPresetGenerator.generatePreset(userPrompt = prompt)
                                 aiGenerating = false
                                 result.onSuccess { eq ->
                                     aiLastResult = eq
@@ -186,18 +173,6 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
                         },
-                        onSaveApiKey = { key ->
-                            preferences.saveCustomApiKey(key)
-                            uiState = uiState.copy(
-                                hasApiKey = AiEqPresetGenerator.resolveEffectiveApiKey(key).isNotEmpty()
-                            )
-                        },
-                        onClearApiKey = {
-                            preferences.clearCustomApiKey()
-                            uiState = uiState.copy(
-                                hasApiKey = AiEqPresetGenerator.resolveEffectiveApiKey("").isNotEmpty()
-                            )
-                        }
                     )
                 }
 

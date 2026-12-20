@@ -6,21 +6,15 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-/**
- * Helper aman untuk membaca GOOGLE_API_KEY tanpa hardcode di kode sumber:
- * 1. Prioritas pertama: file local.properties (diabaikan oleh Git)
- * 2. Fallback: environment variable GOOGLE_API_KEY (CI/CD GitHub Actions)
- * 3. Default: string kosong "" (aplikasi tetap berjalan 100% offline)
- */
-fun readGoogleApiKey(): String {
+fun readBuildString(name: String): String {
     val localPropsFile = rootProject.file("local.properties")
     if (localPropsFile.exists()) {
         val props = Properties()
         localPropsFile.inputStream().use { props.load(it) }
-        val key = props.getProperty("GOOGLE_API_KEY")?.trim()
-        if (!key.isNullOrEmpty()) return key
+        val value = props.getProperty(name)?.trim()
+        if (!value.isNullOrEmpty()) return value
     }
-    return System.getenv("GOOGLE_API_KEY")?.trim().orEmpty()
+    return System.getenv(name)?.trim().orEmpty()
 }
 
 fun escapeBuildConfigString(value: String): String {
@@ -31,7 +25,7 @@ fun escapeBuildConfigString(value: String): String {
         .replace("\r", "")
 }
 
-val googleApiKey = escapeBuildConfigString(readGoogleApiKey())
+val aiProxyUrl = escapeBuildConfigString(readBuildString("AI_PROXY_URL"))
 
 android {
     namespace = "com.rafa.pro30banddsp"
@@ -49,7 +43,7 @@ android {
             useSupportLibrary = true
         }
 
-        buildConfigField("String", "GOOGLE_API_KEY", "\"$googleApiKey\"")
+        buildConfigField("String", "AI_PROXY_URL", "\"$aiProxyUrl\"")
     }
 
     signingConfigs {

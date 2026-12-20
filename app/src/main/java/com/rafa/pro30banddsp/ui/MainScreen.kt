@@ -77,7 +77,6 @@ fun MainScreen(
     onLimiterRatioChange: (Float) -> Unit,
     onRequestVisualizerPermission: () -> Unit,
     onOpenAiEqDialog: () -> Unit,
-    onOpenApiKeyDialog: () -> Unit,
     onOpenAboutDialog: () -> Unit
 ) {
     val metrics = rememberResponsiveMetrics()
@@ -96,7 +95,6 @@ fun MainScreen(
             uiState = uiState,
             onToggleMaster = onToggleMaster,
             onOpenAiEqDialog = onOpenAiEqDialog,
-            onOpenApiKeyDialog = onOpenApiKeyDialog,
             onOpenAboutDialog = onOpenAboutDialog
         )
 
@@ -193,7 +191,6 @@ private fun HeaderSection(
     uiState: DspUiState,
     onToggleMaster: () -> Unit,
     onOpenAiEqDialog: () -> Unit,
-    onOpenApiKeyDialog: () -> Unit,
     onOpenAboutDialog: () -> Unit
 ) {
     val shape = RoundedCornerShape(16.dp)
@@ -235,13 +232,6 @@ private fun HeaderSection(
                         imageVector = Icons.Rounded.AutoAwesome,
                         contentDescription = "AI EQ",
                         tint = NeonPalette.Purple
-                    )
-                }
-                IconButton(onClick = onOpenApiKeyDialog) {
-                    Icon(
-                        imageVector = Icons.Rounded.Key,
-                        contentDescription = "Pengaturan API Key",
-                        tint = if (uiState.hasApiKey) NeonPalette.Lime else NeonPalette.TextSecondary
                     )
                 }
                 IconButton(onClick = onOpenAboutDialog) {
