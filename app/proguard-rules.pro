@@ -1,0 +1,2 @@
+-keepclassmembers class com.rafa.pro30banddsp.model.** { *; }
+-keep class com.rafa.pro30banddsp.BuildConfig { *; }

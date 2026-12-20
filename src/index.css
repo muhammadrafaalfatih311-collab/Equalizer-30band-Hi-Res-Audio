@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Outfit", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: dark;
+  --bg-obsidian: #06080D;
+  --surface-card: #0F131D;
+  --surface-elevated: #151B28;
+  --hairline: #202A3D;
+  --neon-cyan: #00F3FF;
+  --neon-purple: #B537F2;
+  --neon-magenta: #FF007F;
+  --neon-lime: #39FF14;
+  --laser-red: #FF1744;
+}
+
+@layer base {
+  body {
+    background-color: var(--bg-obsidian);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+.dsp-glow-cyan {
+  box-shadow: 0 0 24px -6px rgba(0, 243, 255, 0.35), 0 0 0 1px rgba(0, 243, 255, 0.25);
+}
+
+.dsp-glow-purple {
+  box-shadow: 0 0 24px -6px rgba(181, 55, 242, 0.35), 0 0 0 1px rgba(181, 55, 242, 0.25);
+}
+
+.dsp-glow-red {
+  box-shadow: 0 0 18px -4px rgba(255, 23, 68, 0.45), 0 0 0 1px rgba(255, 23, 68, 0.35);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom vertical range fader styling */
+input[type="range"].dsp-slider-h {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].dsp-slider-h::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 9999px;
+  background: #202A3D;
+}
+
+input[type="range"].dsp-slider-h::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--thumb-color, #00F3FF);
+  margin-top: -5.5px;
+  box-shadow: 0 0 10px var(--thumb-color, #00F3FF);
+  border: 2px solid #06080D;
+}
+
+input[type="range"].dsp-slider-h::-moz-range-track {
+  height: 5px;
+  border-radius: 9999px;
+  background: #202A3D;
+}
+
+input[type="range"].dsp-slider-h::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--thumb-color, #00F3FF);
+  box-shadow: 0 0 10px var(--thumb-color, #00F3FF);
+  border: 2px solid #06080D;
+}
+
+/* Thin subtle scrollbars for 30-band fader rack and source explorer */
+.dsp-scroll::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+.dsp-scroll::-webkit-scrollbar-track {
+  background: #06080D;
+}
+
+.dsp-scroll::-webkit-scrollbar-thumb {
+  background: #26334A;
+  border-radius: 9999px;
+}
+
+.dsp-scroll::-webkit-scrollbar-thumb:hover {
+  background: #00F3FF;
+}
