@@ -4,7 +4,7 @@
 ![Version](https://img.shields.io/badge/version-1.0.0-00F3FF?style=flat-square)
 ![Min SDK](https://img.shields.io/badge/minSdk-28-B537F2?style=flat-square)
 ![Target SDK](https://img.shields.io/badge/targetSdk-35-39FF14?style=flat-square)
-![Build](https://github.com/username/pro-30-band-global-dsp/actions/workflows/auto-build-release.yml/badge.svg)
+![Build](https://github.com/muhammadrafaalfatih311-collab/Equalizer-30band-Hi-Res-Audio/actions/workflows/auto-build-release.yml/badge.svg)
 <!-- AUTO-SYNC:BADGES:END -->
 
 Aplikasi Android pemrosesan audio global (**Global Output Mix — Audio Session ID `0`**) berbasis **Kotlin** dan **Jetpack Compose** dengan tema futuristik Neon Glow, Equalizer 30-Band ISO 1/3 oktaf, Limiter anti-pecah, monitoring Hi-Res 24-bit/192kHz, Visualizer bar Post-DSP real-time, serta **AI Smart EQ Preset Generator**.
@@ -18,7 +18,7 @@ Aplikasi Android pemrosesan audio global (**Global Output Mix — Audio Session 
 | Versi | `1.0.0` (versionCode `1`) |
 | compileSdk / targetSdk | `35` / `35` |
 | minSdk | `28` (Wajib untuk `DynamicsProcessing`) |
-| Repository | `username/pro-30-band-global-dsp` |
+| Repository | `muhammadrafaalfatih311-collab/Equalizer-30band-Hi-Res-Audio` |
 | Pembuat | **RAFA** |
 <!-- AUTO-SYNC:SPECS:END -->
 
@@ -53,21 +53,21 @@ Skrip akan memastikan `local.properties` dan `*.jks` berada di `.gitignore`, mem
 <!-- AUTO-SYNC:TREE:START -->
 ```text
 app/src/main/java/
+  - app/src/main/java/com/rafa/pro30banddsp/MainActivity.kt
   - app/src/main/java/com/rafa/pro30banddsp/data/DspPreferences.kt
   - app/src/main/java/com/rafa/pro30banddsp/dsp/AiEqPresetGenerator.kt
   - app/src/main/java/com/rafa/pro30banddsp/dsp/GlobalDsp30Engine.kt
   - app/src/main/java/com/rafa/pro30banddsp/dsp/HiResAudioMonitor.kt
   - app/src/main/java/com/rafa/pro30banddsp/dsp/PostDspVisualizerEngine.kt
-  - app/src/main/java/com/rafa/pro30banddsp/MainActivity.kt
   - app/src/main/java/com/rafa/pro30banddsp/model/DspModels.kt
   - app/src/main/java/com/rafa/pro30banddsp/service/DspForegroundService.kt
+  - app/src/main/java/com/rafa/pro30banddsp/ui/MainScreen.kt
   - app/src/main/java/com/rafa/pro30banddsp/ui/components/AboutDialog.kt
   - app/src/main/java/com/rafa/pro30banddsp/ui/components/AiEqDialog.kt
   - app/src/main/java/com/rafa/pro30banddsp/ui/components/EqFaderSliders.kt
   - app/src/main/java/com/rafa/pro30banddsp/ui/components/EqTouchDrawCanvas.kt
   - app/src/main/java/com/rafa/pro30banddsp/ui/components/PostDspVisualizerBar.kt
   - app/src/main/java/com/rafa/pro30banddsp/ui/layout/ResponsiveLayout.kt
-  - app/src/main/java/com/rafa/pro30banddsp/ui/MainScreen.kt
   - app/src/main/java/com/rafa/pro30banddsp/ui/theme/NeonGlowTheme.kt
 ```
 <!-- AUTO-SYNC:TREE:END -->
