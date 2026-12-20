@@ -78,6 +78,7 @@ Workflow `.github/workflows/auto-build-release.yml` berjalan otomatis pada setia
 - Menyinkronkan `README.md` otomatis via `bash sync-readme.sh` (commit `[skip ci]` bila berubah).
 - Menginjeksi `AI_PROXY_URL` dari GitHub Secrets ke BuildConfig saat build.
 - **Dual-Signing**: Jika secret `SIGNING_KEY` (base64 `.jks`), `KEY_STORE_PASSWORD`, `ALIAS`, dan `KEY_PASSWORD` tersedia, build menandatangani `.aab` dan `.apk` permanen untuk Google Play. Jika belum diatur, workflow otomatis membuat keystore sementara (`temp-release.jks`).
+- Mengunggah APK/AAB sebagai Actions artifact dan menerbitkan GitHub Release bertag `v<versionName>`; build berikutnya untuk versi yang sama memperbarui asset rilis tersebut.
 
 ---
 
