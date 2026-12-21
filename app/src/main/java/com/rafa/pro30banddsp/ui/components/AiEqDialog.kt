@@ -50,7 +50,7 @@ fun AiEqDialog(
     customApiKey: String,
     onDismiss: () -> Unit,
     onCustomApiKeyChange: (String) -> Unit,
-    onGenerate: (prompt: String) -> Unit,
+    onGenerate: (prompt: String) -> Unit
 ) {
     var promptText by remember { mutableStateOf("") }
     var apiKeyText by remember { mutableStateOf(customApiKey) }
@@ -100,7 +100,6 @@ fun AiEqDialog(
                     )
                 }
             }
-}
 
             HorizontalDivider(color = NeonPalette.Hairline)
 
@@ -215,3 +214,4 @@ fun AiEqDialog(
             }
         }
     }
+}
