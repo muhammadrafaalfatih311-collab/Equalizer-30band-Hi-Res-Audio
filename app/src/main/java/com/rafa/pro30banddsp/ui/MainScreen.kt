@@ -1,8 +1,8 @@
-package com.rafa.pro30banddsp.ui
+paket com.rafa.pro30banddsp.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +27,6 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Draw
 import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Tune
@@ -39,18 +38,20 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.rafa.pro30banddsp.model.BUILT_IN_PRESETS
 import com.rafa.pro30banddsp.model.DspUiState
@@ -63,37 +64,41 @@ import com.rafa.pro30banddsp.model.PRE_AMP_MIN_DB
 import com.rafa.pro30banddsp.ui.components.EqFaderSliders
 import com.rafa.pro30banddsp.ui.components.EqTouchDrawCanvas
 import com.rafa.pro30banddsp.ui.components.PostDspVisualizerBar
+import com.rafa.pro30banddsp.ui.layout.ScreenWidthTier
 import com.rafa.pro30banddsp.ui.layout.rememberResponsiveMetrics
 import com.rafa.pro30banddsp.ui.theme.NeonPalette
 import com.rafa.pro30banddsp.ui.theme.neonGlow
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
 
 /**
  * Antarmuka utama responsif anti-bertumpuk:
- * - Portrait: satu kolom vertikal dengan FlowRow preset
- * - Landscape / Tablet: dua kolom sejajar otomatis
+ * - Potret: satu kolom vertikal dengan preset FlowRow
+ * - Pemandangan / Tablet: dua kolom sejajar otomatis
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun MainScreen(
     uiState: DspUiState,
     onToggleMaster: () -> Unit,
-    onBandGainChange: (index: Int, gainDb: Float) -> Unit,
-    onSelectPreset: (EqPreset) -> Unit,
+    onBandGainChange: (indeks: Int, gainDb: Float) -> Unit,
+    onSelectPreset: (EqPreset) -> Satuan,
     onEditorModeChange: (EqEditorMode) -> Unit,
-    onSmoothCurve: () -> Unit,
+    pada Kurva Halus: () -> Unit,
     onResetFlat: () -> Unit,
     onPreAmpChange: (Float) -> Unit,
-    onLimiterThresholdChange: (Float) -> Unit,
-    onLimiterRatioChange: (Float) -> Unit,
+    onLimiterThresholdChange: (Float) -> Satuan,
+    onLimiterRatioChange: (Mengambang) -> Satuan,
     onRequestVisualizerPermission: () -> Unit,
-    onOpenAiEqDialog: () -> Unit,
-    onOpenAboutDialog: () -> Unit
+    padaOpenAiEqDialog: () -> Unit,
+    padaOpenAboutDialog: () -> Unit
 ) {
     val metrics = rememberResponsiveMetrics()
     val scrollState = rememberScrollState()
 
-    Column(
-        modifier = Modifier
+    Kolom(
+        pengubah = Pengubah
             .fillMaxSize()
             .background(NeonPalette.ObsidianBg)
             .windowInsetsPadding(WindowInsets.safeDrawing)
@@ -109,13 +114,13 @@ fun MainScreen(
             onOpenAboutDialog = onOpenAboutDialog
         )
 
-        if (metrics.useTwoColumnLayout) {
-            Row(
+        jika (metrics.useTwoColumnLayout) {
+            Baris(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(metrics.sectionSpacing),
                 verticalAlignment = Alignment.Top
             ) {
-                Column(
+                Kolom(
                     modifier = Modifier.weight(1.05f),
                     verticalArrangement = Arrangement.spacedBy(metrics.sectionSpacing)
                 ) {
@@ -125,7 +130,7 @@ fun MainScreen(
                         masterEnabled = uiState.masterEnabled,
                         hasPermission = uiState.visualizerGranted,
                         onRequestPermission = onRequestVisualizerPermission,
-                        height = metrics.visualizerHeight
+                        tinggi = metrics.visualizerHeight
                     )
                     DynamicsControlPanel(
                         preAmpDb = uiState.preAmpDb,
@@ -142,7 +147,7 @@ fun MainScreen(
                     )
                 }
 
-                Column(
+                Kolom(
                     modifier = Modifier.weight(1.45f),
                     verticalArrangement = Arrangement.spacedBy(metrics.sectionSpacing)
                 ) {
@@ -166,7 +171,7 @@ fun MainScreen(
                 masterEnabled = uiState.masterEnabled,
                 hasPermission = uiState.visualizerGranted,
                 onRequestPermission = onRequestVisualizerPermission,
-                height = metrics.visualizerHeight
+                tinggi = metrics.visualizerHeight
             )
             PresetStripCard(
                 activePresetId = uiState.activePresetId,
@@ -202,60 +207,60 @@ fun MainScreen(
 @Composable
 private fun HeaderSection(
     uiState: DspUiState,
-    widthTier: com.rafa.pro30banddsp.ui.layout.ScreenWidthTier,
+    widthTier: ScreenWidthTier,
     onToggleMaster: () -> Unit,
-    onOpenAiEqDialog: () -> Unit,
-    onOpenAboutDialog: () -> Unit
+    padaOpenAiEqDialog: () -> Unit,
+    padaOpenAboutDialog: () -> Unit
 ) {
     val shape = RoundedCornerShape(16.dp)
-    Column(
-        modifier = Modifier
+    Kolom(
+        pengubah = Pengubah
             .fillMaxWidth()
             .neonGlow(
-                color = if (uiState.masterEnabled) NeonPalette.Cyan else NeonPalette.Hairline,
-                radius = 12.dp,
+                warna = jika (uiState.masterEnabled) NeonPalette.Cyan jika tidak NeonPalette.Hairline,
+                radius = 12 dp,
                 cornerRadius = 16.dp,
-                alpha = if (uiState.masterEnabled) 0.22f else 0.08f
+                alpha = jika (uiState.masterEnabled) 0.22f jika tidak 0.08f
             )
             .background(NeonPalette.CardSurface, shape)
             .border(1.dp, NeonPalette.Hairline, shape)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Row(
+        Baris(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = "PRO 30-BAND GLOBAL DSP",
-                    style = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
+            Kolom(pengubah = Pengubah.bobot(1f)) {
+                Teks(
+                    teks = "PRO 30-BAND GLOBAL DSP",
+                    gaya = jika (widthTier == ScreenWidthTier.Compact) {
                         MaterialTheme.typography.titleMedium
                     } else {
                         MaterialTheme.typography.titleLarge
                     },
-                    color = NeonPalette.Cyan,
+                    warna = NeonPalette.Cyan,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Text(
-                    text = uiState.engineStatus,
+                Teks(
+                    teks = uiState.engineStatus,
                     style = MaterialTheme.typography.labelSmall,
-                    color = NeonPalette.TextSecondary
+                    warna = NeonPalette.TextSecondary
                 )
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Baris(penyelarasan vertikal = Penyelarasan.PusatVertikal) {
                 IconButton(onClick = onOpenAiEqDialog) {
-                    Icon(
+                    Ikon(
                         imageVector = Icons.Rounded.AutoAwesome,
-                        contentDescription = "AI EQ",
-                        tint = NeonPalette.Purple
+                        contentDescription = "Kecerdasan Buatan AI",
+                        tint = NeonPalette.Ungu
                     )
                 }
                 IconButton(onClick = onOpenAboutDialog) {
-                    Icon(
+                    Ikon(
                         imageVector = Icons.Rounded.Info,
                         contentDescription = "Tentang",
                         tint = NeonPalette.TextSecondary
@@ -269,51 +274,51 @@ private fun HeaderSection(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Button(
+            Tombol(
                 onClick = onToggleMaster,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (uiState.masterEnabled) NeonPalette.Cyan else NeonPalette.CardSurfaceElevated,
-                    contentColor = if (uiState.masterEnabled) NeonPalette.ObsidianBg else NeonPalette.TextSecondary
+                warna = ButtonDefaults.buttonColors(
+                    containerColor = jika (uiState.masterEnabled) NeonPalette.Cyan else NeonPalette.CardSurfaceElevated,
+                    contentColor = jika (uiState.masterEnabled) NeonPalette.ObsidianBg else NeonPalette.TextSecondary
                 ),
-                shape = RoundedCornerShape(10.dp),
-                modifier = if (uiState.masterEnabled) {
+                bentuk = Bentuk Sudut Membulat (10 dp),
+                pengubah = jika (uiState.masterEnabled) {
                     Modifier.neonGlow(NeonPalette.Cyan, radius = 10.dp, cornerRadius = 10.dp, alpha = 0.4f)
                 } else {
-                    Modifier
+                    Pengubah
                 }
             ) {
-                Icon(
+                Ikon(
                     imageVector = Icons.Rounded.PowerSettingsNew,
                     contentDescription = null,
-                    modifier = Modifier.padding(end = 6.dp)
+                    pengubah = Pengubah.padding(akhir = 6.dp)
                 )
-                Text(text = if (uiState.masterEnabled) "DSP ON" else "DSP OFF")
+                Teks(teks = jika (uiState.masterEnabled) "DSP AKTIF" else "DSP NONAKTIF")
             }
 
-            Text(
-                text = "${uiState.outputFormat.badgeText} · ${uiState.outputFormat.deviceTypeLabel}",
+            Teks(
+                teks = "${uiState.outputFormat.badgeText} · ${uiState.outputFormat.deviceTypeLabel}",
                 style = MaterialTheme.typography.labelMedium,
-                color = if (uiState.outputFormat.isHiRes) NeonPalette.Lime else NeonPalette.TextSecondary,
-                modifier = Modifier
+                warna = jika (uiState.outputFormat.isHiRes) NeonPalette.Lime else NeonPalette.TextSecondary,
+                pengubah = Pengubah
                     .background(NeonPalette.ObsidianBg, RoundedCornerShape(10.dp))
                     .border(
                         1.dp,
-                        if (uiState.outputFormat.isHiRes) NeonPalette.Lime.copy(alpha = 0.55f) else NeonPalette.Hairline,
-                        RoundedCornerShape(10.dp)
+                        jika (uiState.outputFormat.isHiRes) NeonPalette.Lime.copy(alpha = 0.55f) else NeonPalette.Hairline,
+                        Bentuk Sudut Membulat (10 dp)
                     )
                     .padding(horizontal = 12.dp, vertical = 10.dp)
             )
 
-            Text(
-                text = if (uiState.limiterActive) "LIMITER ACTIVE" else "LIMITER STANDBY",
+            Teks(
+                teks = jika (uiState.limiterActive) "LIMITER AKTIF" else "LIMITER SIAGA",
                 style = MaterialTheme.typography.labelMedium,
-                color = if (uiState.limiterActive) NeonPalette.LaserRed else NeonPalette.TextMuted,
-                modifier = Modifier
+                warna = jika (uiState.limiterActive) NeonPalette.LaserRed jika tidak NeonPalette.TextMuted,
+                pengubah = Pengubah
                     .background(NeonPalette.ObsidianBg, RoundedCornerShape(10.dp))
                     .border(
                         1.dp,
-                        if (uiState.limiterActive) NeonPalette.LaserRed.copy(alpha = 0.65f) else NeonPalette.Hairline,
-                        RoundedCornerShape(10.dp)
+                        jika (uiState.limiterActive) NeonPalette.LaserRed.copy(alpha = 0.65f) else NeonPalette.Hairline,
+                        Bentuk Sudut Membulat (10 dp)
                     )
                     .padding(horizontal = 12.dp, vertical = 10.dp)
             )
@@ -325,21 +330,21 @@ private fun HeaderSection(
 @Composable
 private fun PresetStripCard(
     activePresetId: String,
-    onSelectPreset: (EqPreset) -> Unit
+    onSelectPreset: (EqPreset) -> Satuan
 ) {
     val shape = RoundedCornerShape(16.dp)
-    Column(
-        modifier = Modifier
+    Kolom(
+        pengubah = Pengubah
             .fillMaxWidth()
             .background(NeonPalette.CardSurface, shape)
             .border(1.dp, NeonPalette.Hairline, shape)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(
+        Teks(
             text = "PRESET KARAKTER SUARA",
             style = MaterialTheme.typography.labelMedium,
-            color = NeonPalette.TextPrimary
+            warna = NeonPalette.TextPrimary
         )
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -348,17 +353,17 @@ private fun PresetStripCard(
             BUILT_IN_PRESETS.forEach { preset ->
                 val selected = activePresetId == preset.id
                 FilterChip(
-                    selected = selected,
+                    terpilih = terpilih,
                     onClick = { onSelectPreset(preset) },
-                    label = { Text(preset.name) },
-                    colors = FilterChipDefaults.filterChipColors(
+                    label = { Teks(nama preset) },
+                    warna = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = NeonPalette.Cyan.copy(alpha = 0.16f),
                         selectedLabelColor = NeonPalette.Cyan
                     ),
-                    modifier = if (selected) {
+                    pengubah = jika (terpilih) {
                         Modifier.neonGlow(NeonPalette.Cyan, radius = 8.dp, cornerRadius = 8.dp, alpha = 0.25f)
                     } else {
-                        Modifier
+                        Pengubah
                     }
                 )
             }
@@ -370,18 +375,18 @@ private fun PresetStripCard(
 @Composable
 private fun EqualizerPanel(
     uiState: DspUiState,
-    eqHeight: androidx.compose.ui.unit.Dp,
-    faderColumnWidth: androidx.compose.ui.unit.Dp,
+    eqHeight: Dp,
+    faderColumnWidth: Dp,
     xAxisLabelStride: Int,
-    widthTier: com.rafa.pro30banddsp.ui.layout.ScreenWidthTier,
+    widthTier: ScreenWidthTier,
     onEditorModeChange: (EqEditorMode) -> Unit,
-    onBandGainChange: (index: Int, gainDb: Float) -> Unit,
-    onSmoothCurve: () -> Unit,
+    onBandGainChange: (indeks: Int, gainDb: Float) -> Unit,
+    pada Kurva Halus: () -> Unit,
     onResetFlat: () -> Unit
 ) {
     val shape = RoundedCornerShape(16.dp)
-    Column(
-        modifier = Modifier
+    Kolom(
+        pengubah = Pengubah
             .fillMaxWidth()
             .background(NeonPalette.CardSurface, shape)
             .border(1.dp, NeonPalette.Hairline, shape)
@@ -393,28 +398,28 @@ private fun EqualizerPanel(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(
-                modifier = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
+            Baris(
+                pengubah = jika (widthTier == ScreenWidthTier.Compact) {
                     Modifier.fillMaxWidth()
                 } else {
-                    Modifier
+                    Pengubah
                 },
-                horizontalArrangement = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
-                    Arrangement.SpaceEvenly
+                horizontalArrangement = jika (widthTier == ScreenWidthTier.Compact) {
+                    Arrangement.spacedBy(8.dp)
                 } else {
                     Arrangement.spacedBy(8.dp)
                 }
             ) {
                 FilterChip(
-                    selected = uiState.editorMode == EqEditorMode.SLIDERS,
+                    terpilih = uiState.editorMode == EqEditorMode.SLIDERS,
                     onClick = { onEditorModeChange(EqEditorMode.SLIDERS) },
                     leadingIcon = {
                         Icon(imageVector = Icons.Rounded.Tune, contentDescription = null)
                     },
                     label = {
-                        Text(
-                            text = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
-                                "Faders"
+                        Teks(
+                            teks = jika (widthTier == ScreenWidthTier.Compact) {
+                                "Fader"
                             } else {
                                 "Fader Sliders"
                             },
@@ -422,85 +427,81 @@ private fun EqualizerPanel(
                             overflow = TextOverflow.Ellipsis
                         )
                     },
-                    modifier = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
+                    pengubah = jika (widthTier == ScreenWidthTier.Compact) {
                         Modifier.weight(1f)
                     } else {
-                        Modifier
+                        Pengubah
                     }
                 )
                 FilterChip(
-                    selected = uiState.editorMode == EqEditorMode.TOUCH_DRAW,
+                    dipilih = uiState.editorMode == EqEditorMode.TOUCH_DRAW,
                     onClick = { onEditorModeChange(EqEditorMode.TOUCH_DRAW) },
                     leadingIcon = {
                         Icon(imageVector = Icons.Rounded.Draw, contentDescription = null)
                     },
                     label = {
-                        Text(
-                            text = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
-                                "Draw Curve"
+                        Teks(
+                            teks = jika (widthTier == ScreenWidthTier.Compact) {
+                                "Gambar Kurva"
                             } else {
-                                "Touch Draw Curve"
+                                "Sentuh Gambar Kurva"
                             },
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     },
-                    modifier = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
+                    pengubah = jika (widthTier == ScreenWidthTier.Compact) {
                         Modifier.weight(1f)
                     } else {
-                        Modifier
+                        Pengubah
                     }
                 )
             }
 
-            Row(
-                modifier = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
+            Baris(
+                pengubah = jika (widthTier == ScreenWidthTier.Compact) {
                     Modifier.fillMaxWidth()
                 } else {
-                    Modifier
+                    Pengubah
                 },
-                horizontalArrangement = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
-                    Arrangement.SpaceEvenly
-                } else {
-                    Arrangement.spacedBy(8.dp)
-                }
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 OutlinedButton(
                     onClick = onSmoothCurve,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
+                    bentuk = Bentuk Sudut Membulat (10 dp),
+                    pengubah = jika (widthTier == ScreenWidthTier.Compact) {
                         Modifier.weight(1f)
                     } else {
-                        Modifier
+                        Pengubah
                     }
                 ) {
-                    Icon(
+                    Ikon(
                         imageVector = Icons.Rounded.AutoFixHigh,
                         contentDescription = null,
-                        modifier = Modifier.padding(end = 6.dp)
+                        pengubah = Pengubah.padding(akhir = 6.dp)
                     )
-                    Text("Smooth")
+                    Teks ("Halus")
                 }
                 OutlinedButton(
                     onClick = onResetFlat,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
+                    bentuk = Bentuk Sudut Membulat (10 dp),
+                    pengubah = jika (widthTier == ScreenWidthTier.Compact) {
                         Modifier.weight(1f)
                     } else {
-                        Modifier
+                        Pengubah
                     }
                 ) {
-                    Icon(
+                    Ikon(
                         imageVector = Icons.Rounded.Refresh,
                         contentDescription = null,
-                        modifier = Modifier.padding(end = 6.dp)
+                        pengubah = Pengubah.padding(akhir = 6.dp)
                     )
-                    Text("Reset Flat")
+                    Teks ("Reset Flat")
                 }
             }
         }
 
-        if (uiState.editorMode == EqEditorMode.SLIDERS) {
+        jika (uiState.editorMode == EqEditorMode.SLIDERS) {
             EqFaderSliders(
                 bandGainsDb = uiState.bandGainsDb,
                 onBandGainChange = onBandGainChange,
@@ -511,7 +512,7 @@ private fun EqualizerPanel(
             EqTouchDrawCanvas(
                 bandGainsDb = uiState.bandGainsDb,
                 onBandGainChange = onBandGainChange,
-                height = eqHeight,
+                tinggi = eqHeight,
                 xAxisLabelStride = xAxisLabelStride
             )
         }
@@ -525,68 +526,54 @@ private fun DynamicsControlPanel(
     limiterRatio: Float,
     limiterActive: Boolean,
     onPreAmpChange: (Float) -> Unit,
-    onLimiterThresholdChange: (Float) -> Unit,
-    onLimiterRatioChange: (Float) -> Unit
+    onLimiterThresholdChange: (Float) -> Satuan,
+    onLimiterRatioChange: (Mengambang) -> Satuan
 ) {
     val shape = RoundedCornerShape(16.dp)
-    Column(
-        modifier = Modifier
+    Kolom(
+        pengubah = Pengubah
             .fillMaxWidth()
             .background(NeonPalette.CardSurface, shape)
             .border(1.dp, NeonPalette.Hairline, shape)
             .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Text(
+        Teks(
             text = "PRE-AMP & LIMITER ANTI-PECAH",
             style = MaterialTheme.typography.labelMedium,
-            color = NeonPalette.TextPrimary
+            warna = NeonPalette.TextPrimary
         )
 
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text("Pre-Amp Gain", style = MaterialTheme.typography.bodyMedium)
-                Text(
-                    text = String.format("%+.1f dB", preAmpDb),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = NeonPalette.Cyan
-                )
-            }
-            Slider(
-                value = preAmpDb,
-                onValueChange = onPreAmpChange,
-                valueRange = PRE_AMP_MIN_DB..PRE_AMP_MAX_DB,
-                colors = SliderDefaults.colors(
-                    thumbColor = NeonPalette.Cyan,
-                    activeTrackColor = NeonPalette.Cyan,
-                    inactiveTrackColor = NeonPalette.Hairline
-                )
-            )
-        }
-
-        Row(
+        Baris(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceEvenly
+            horizontalArrangement = Arrangement.SpaceEvenly,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            RotaryKnob(
-                label = "Limiter Threshold",
+            Kenop Putar(
+                label = "Penguatan Pra-Amplifikasi",
+                valueText = String.format("%+.1f dB", preAmpDb),
+                nilai = preAmpDb,
+                valueRange = PRE_AMP_MIN_DB..PRE_AMP_MAX_DB,
+                langkah = 0,5f,
+                warna = NeonPalette.Cyan,
+                onValueChange = onPreAmpChange
+            )
+            Kenop Putar(
+                label = "Thr. Pembatas",
                 valueText = String.format("%.1f dB", limiterThresholdDb),
-                value = limiterThresholdDb,
+                nilai = limiterThresholdDb,
                 valueRange = LIMITER_MIN_THRESHOLD_DB..LIMITER_MAX_THRESHOLD_DB,
-                step = 0.1f,
-                color = if (limiterActive) NeonPalette.LaserRed else NeonPalette.Magenta,
+                langkah = 0,1f,
+                warna = jika (limiterActive) NeonPalette.LaserRed jika tidak NeonPalette.Magenta,
                 onValueChange = onLimiterThresholdChange
             )
-            RotaryKnob(
-                label = "Limiter Ratio",
-                valueText = if (limiterRatio >= 95f) "LIMIT" else "${limiterRatio.toInt()}:1",
-                value = limiterRatio,
+            Kenop Putar(
+                label = "Rasio Pembatas",
+                valueText = jika (limiterRatio >= 95f) "BATAS" else "${limiterRatio.toInt()}:1",
+                nilai = limiterRatio,
                 valueRange = 10f..100f,
-                step = 5f,
-                color = NeonPalette.Lime,
+                langkah = 5f,
+                warna = NeonPalette.Lime,
                 onValueChange = onLimiterRatioChange
             )
         }
@@ -594,91 +581,95 @@ private fun DynamicsControlPanel(
 }
 
 @Composable
-private fun RotaryKnob(
+kesenangan pribadi RotaryKnob(
     label: String,
     valueText: String,
-    value: Float,
+    nilai: Float,
     valueRange: ClosedFloatingPointRange<Float>,
-    step: Float,
-    color: androidx.compose.ui.graphics.Color,
+    langkah: Mengapung,
+    warna: Warna,
     onValueChange: (Float) -> Unit
 ) {
     val normalized = ((value - valueRange.start) / (valueRange.endInclusive - valueRange.start)).coerceIn(0f, 1f)
     val rangeSpan = valueRange.endInclusive - valueRange.start
+    val currentValue by rememberUpdatedState(value)
+    val currentOnValueChange by rememberUpdatedState(onValueChange)
 
-    Column(
+    Kolom(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier.padding(horizontal = 4.dp)
+        pengubah = Pengubah.padding(horizontal = 4.dp)
     ) {
-        Text(
-            text = label,
+        Teks(
+            teks = label,
             style = MaterialTheme.typography.labelSmall,
-            color = NeonPalette.TextSecondary
+            warna = NeonPalette.TextSecondary,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
-        Box(
-            modifier = Modifier
-                .size(72.dp)
+        Kotak(
+            pengubah = Pengubah
+                .ukuran (72 dp)
                 .pointerInput(valueRange.start, valueRange.endInclusive, step) {
                     detectDragGestures { change, dragAmount ->
                         change.consume()
-                        val sensitivity = rangeSpan / 180f
-                        val raw = value + ((dragAmount.x - dragAmount.y) * sensitivity)
+                        sensitivitas val = rentangSpan / 180f
+                        val raw = currentValue + ((dragAmount.x - dragAmount.y) * sensitivity)
                         val stepped = valueRange.start +
-                            ((raw - valueRange.start) / step).toInt().toFloat() * step
-                        onValueChange(stepped.coerceIn(valueRange.start, valueRange.endInclusive))
+                            ((raw - valueRange.start) / step).roundToInt().toFloat() * step
+                        currentOnValueChange(stepped.coerceIn(valueRange.start, valueRange.endInclusive))
                     }
                 },
             contentAlignment = Alignment.Center
         ) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
+            Kanvas(pengubah = Pengubah.fillMaxSize()) {
                 val strokeWidth = 5.dp.toPx()
                 val radius = size.minDimension / 2f - strokeWidth
                 drawArc(
-                    color = NeonPalette.Hairline,
+                    warna = NeonPalette.Hairline,
                     startAngle = 135f,
                     sweepAngle = 270f,
                     useCenter = false,
                     topLeft = Offset(center.x - radius, center.y - radius),
-                    size = Size(radius * 2f, radius * 2f),
-                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                    ukuran = Ukuran(jari-jari * 2f, jari-jari * 2f),
+                    gaya = Garis(lebar = lebar garis, ujung = ujung garis.Bulat)
                 )
                 drawArc(
-                    color = color,
+                    warna = warna,
                     startAngle = 135f,
-                    sweepAngle = 270f * normalized,
+                    Sudut sapuan = 270f * dinormalisasi,
                     useCenter = false,
                     topLeft = Offset(center.x - radius, center.y - radius),
-                    size = Size(radius * 2f, radius * 2f),
-                    style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+                    ukuran = Ukuran(jari-jari * 2f, jari-jari * 2f),
+                    gaya = Garis(lebar = lebar garis, ujung = ujung garis.Bulat)
                 )
                 drawCircle(
-                    color = NeonPalette.CardSurfaceElevated,
-                    radius = radius * 0.72f,
-                    center = center
+                    warna = NeonPalette.CardSurfaceElevated,
+                    jari-jari = jari-jari * 0,72f,
+                    tengah = tengah
                 )
                 drawCircle(
-                    color = color.copy(alpha = 0.14f),
-                    radius = radius * 0.68f,
-                    center = center
+                    warna = warna.salin(alpha = 0.14f),
+                    jari-jari = jari-jari * 0,68f,
+                    tengah = tengah
                 )
                 val angleDegrees = 135f + 270f * normalized
                 val angleRadians = Math.toRadians(angleDegrees.toDouble()).toFloat()
                 val indicatorRadius = radius * 0.48f
                 drawCircle(
-                    color = color,
+                    warna = warna,
                     radius = 4.dp.toPx(),
-                    center = Offset(
-                        center.x + kotlin.math.cos(angleRadians) * indicatorRadius,
-                        center.y + kotlin.math.sin(angleRadians) * indicatorRadius
+                    tengah = Offset(
+                        pusat.x + cos(sudutRadian) * indikatorRadius,
+                        pusat.y + sin(sudutRadian) * indikatorRadius
                     )
                 )
             }
         }
-        Text(
-            text = valueText,
+        Teks(
+            teks = nilaiTeks,
             style = MaterialTheme.typography.labelMedium,
-            color = color
+            warna = warna
         )
     }
 }
