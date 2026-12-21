@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -73,8 +74,8 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /**
- * Antarmuka utama responsif anti-bertumpuk:
- * - Portrait: satu kolom vertikal dengan FlowRow preset
+ * Antarmuka utama responsif & ringkas (optimal untuk layar kecil maupun tablet):
+ * - Portrait (Compact): satu kolom rapat tanpa padding/kolom berlebih
  * - Landscape / Tablet: dua kolom sejajar otomatis
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -95,7 +96,16 @@ fun MainScreen(
     onOpenAboutDialog: () -> Unit
 ) {
     val metrics = rememberResponsiveMetrics()
+    val isCompact = metrics.widthTier == ScreenWidthTier.Compact
     val scrollState = rememberScrollState()
+
+    val outerPadding = if (isCompact) 8.dp else metrics.screenPadding
+    val verticalGap = if (isCompact) 8.dp else metrics.sectionSpacing
+    val cardPadding = if (isCompact) 10.dp else 14.dp
+    val effectiveVizHeight = if (isCompact) (metrics.visualizerHeight - 24.dp).coerceAtLeast(88.dp) else metrics.visualizerHeight
+    val effectiveEqHeight = if (isCompact) (metrics.eqEditorHeight - 36.dp).coerceAtLeast(180.dp) else metrics.eqEditorHeight
+    val effectiveFaderWidth = if (isCompact) 40.dp else metrics.faderColumnWidth
+    val knobSize = if (isCompact) 58.dp else 72.dp
 
     Column(
         modifier = Modifier
@@ -103,12 +113,13 @@ fun MainScreen(
             .background(NeonPalette.ObsidianBg)
             .windowInsetsPadding(WindowInsets.safeDrawing)
             .verticalScroll(scrollState)
-            .padding(metrics.screenPadding),
-        verticalArrangement = Arrangement.spacedBy(metrics.sectionSpacing)
+            .padding(outerPadding),
+        verticalArrangement = Arrangement.spacedBy(verticalGap)
     ) {
         HeaderSection(
             uiState = uiState,
             widthTier = metrics.widthTier,
+            cardPadding = cardPadding,
             onToggleMaster = onToggleMaster,
             onOpenAiEqDialog = onOpenAiEqDialog,
             onOpenAboutDialog = onOpenAboutDialog
@@ -117,12 +128,12 @@ fun MainScreen(
         if (metrics.useTwoColumnLayout) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(metrics.sectionSpacing),
+                horizontalArrangement = Arrangement.spacedBy(verticalGap),
                 verticalAlignment = Alignment.Top
             ) {
                 Column(
                     modifier = Modifier.weight(1.05f),
-                    verticalArrangement = Arrangement.spacedBy(metrics.sectionSpacing)
+                    verticalArrangement = Arrangement.spacedBy(verticalGap)
                 ) {
                     PostDspVisualizerBar(
                         levels = uiState.visualizerLevels,
@@ -130,33 +141,37 @@ fun MainScreen(
                         masterEnabled = uiState.masterEnabled,
                         hasPermission = uiState.visualizerGranted,
                         onRequestPermission = onRequestVisualizerPermission,
-                        height = metrics.visualizerHeight
+                        height = effectiveVizHeight
                     )
                     DynamicsControlPanel(
                         preAmpDb = uiState.preAmpDb,
                         limiterThresholdDb = uiState.limiterThresholdDb,
                         limiterRatio = uiState.limiterRatio,
                         limiterActive = uiState.limiterActive,
+                        cardPadding = cardPadding,
+                        knobSize = knobSize,
                         onPreAmpChange = onPreAmpChange,
                         onLimiterThresholdChange = onLimiterThresholdChange,
                         onLimiterRatioChange = onLimiterRatioChange
                     )
                     PresetStripCard(
                         activePresetId = uiState.activePresetId,
+                        cardPadding = cardPadding,
                         onSelectPreset = onSelectPreset
                     )
                 }
 
                 Column(
                     modifier = Modifier.weight(1.45f),
-                    verticalArrangement = Arrangement.spacedBy(metrics.sectionSpacing)
+                    verticalArrangement = Arrangement.spacedBy(verticalGap)
                 ) {
                     EqualizerPanel(
                         uiState = uiState,
-                        eqHeight = metrics.eqEditorHeight,
-                        faderColumnWidth = metrics.faderColumnWidth,
+                        eqHeight = effectiveEqHeight,
+                        faderColumnWidth = effectiveFaderWidth,
                         xAxisLabelStride = metrics.xAxisLabelStride,
                         widthTier = metrics.widthTier,
+                        cardPadding = cardPadding,
                         onEditorModeChange = onEditorModeChange,
                         onBandGainChange = onBandGainChange,
                         onSmoothCurve = onSmoothCurve,
@@ -171,35 +186,39 @@ fun MainScreen(
                 masterEnabled = uiState.masterEnabled,
                 hasPermission = uiState.visualizerGranted,
                 onRequestPermission = onRequestVisualizerPermission,
-                height = metrics.visualizerHeight
-            )
-            PresetStripCard(
-                activePresetId = uiState.activePresetId,
-                onSelectPreset = onSelectPreset
-            )
-            EqualizerPanel(
-                uiState = uiState,
-                eqHeight = metrics.eqEditorHeight,
-                faderColumnWidth = metrics.faderColumnWidth,
-                xAxisLabelStride = metrics.xAxisLabelStride,
-                widthTier = metrics.widthTier,
-                onEditorModeChange = onEditorModeChange,
-                onBandGainChange = onBandGainChange,
-                onSmoothCurve = onSmoothCurve,
-                onResetFlat = onResetFlat
+                height = effectiveVizHeight
             )
             DynamicsControlPanel(
                 preAmpDb = uiState.preAmpDb,
                 limiterThresholdDb = uiState.limiterThresholdDb,
                 limiterRatio = uiState.limiterRatio,
                 limiterActive = uiState.limiterActive,
+                cardPadding = cardPadding,
+                knobSize = knobSize,
                 onPreAmpChange = onPreAmpChange,
                 onLimiterThresholdChange = onLimiterThresholdChange,
                 onLimiterRatioChange = onLimiterRatioChange
             )
+            EqualizerPanel(
+                uiState = uiState,
+                eqHeight = effectiveEqHeight,
+                faderColumnWidth = effectiveFaderWidth,
+                xAxisLabelStride = metrics.xAxisLabelStride,
+                widthTier = metrics.widthTier,
+                cardPadding = cardPadding,
+                onEditorModeChange = onEditorModeChange,
+                onBandGainChange = onBandGainChange,
+                onSmoothCurve = onSmoothCurve,
+                onResetFlat = onResetFlat
+            )
+            PresetStripCard(
+                activePresetId = uiState.activePresetId,
+                cardPadding = cardPadding,
+                onSelectPreset = onSelectPreset
+            )
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(4.dp))
     }
 }
 
@@ -208,24 +227,26 @@ fun MainScreen(
 private fun HeaderSection(
     uiState: DspUiState,
     widthTier: ScreenWidthTier,
+    cardPadding: Dp,
     onToggleMaster: () -> Unit,
     onOpenAiEqDialog: () -> Unit,
     onOpenAboutDialog: () -> Unit
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val isCompact = widthTier == ScreenWidthTier.Compact
+    val shape = RoundedCornerShape(if (isCompact) 12.dp else 16.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .neonGlow(
                 color = if (uiState.masterEnabled) NeonPalette.Cyan else NeonPalette.Hairline,
-                radius = 12.dp,
-                cornerRadius = 16.dp,
-                alpha = if (uiState.masterEnabled) 0.22f else 0.08f
+                radius = if (isCompact) 8.dp else 12.dp,
+                cornerRadius = if (isCompact) 12.dp else 16.dp,
+                alpha = if (uiState.masterEnabled) 0.2f else 0.08f
             )
             .background(NeonPalette.CardSurface, shape)
             .border(1.dp, NeonPalette.Hairline, shape)
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+            .padding(cardPadding),
+        verticalArrangement = Arrangement.spacedBy(if (isCompact) 6.dp else 10.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -235,8 +256,8 @@ private fun HeaderSection(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "PRO 30-BAND GLOBAL DSP",
-                    style = if (widthTier == ScreenWidthTier.Compact) {
-                        MaterialTheme.typography.titleMedium
+                    style = if (isCompact) {
+                        MaterialTheme.typography.titleSmall
                     } else {
                         MaterialTheme.typography.titleLarge
                     },
@@ -247,23 +268,33 @@ private fun HeaderSection(
                 Text(
                     text = uiState.engineStatus,
                     style = MaterialTheme.typography.labelSmall,
-                    color = NeonPalette.TextSecondary
+                    color = NeonPalette.TextSecondary,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
 
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onOpenAiEqDialog) {
+                IconButton(
+                    onClick = onOpenAiEqDialog,
+                    modifier = Modifier.size(if (isCompact) 36.dp else 44.dp)
+                ) {
                     Icon(
                         imageVector = Icons.Rounded.AutoAwesome,
                         contentDescription = "AI EQ",
-                        tint = NeonPalette.Purple
+                        tint = NeonPalette.Purple,
+                        modifier = Modifier.size(if (isCompact) 20.dp else 24.dp)
                     )
                 }
-                IconButton(onClick = onOpenAboutDialog) {
+                IconButton(
+                    onClick = onOpenAboutDialog,
+                    modifier = Modifier.size(if (isCompact) 36.dp else 44.dp)
+                ) {
                     Icon(
                         imageVector = Icons.Rounded.Info,
                         contentDescription = "Tentang",
-                        tint = NeonPalette.TextSecondary
+                        tint = NeonPalette.TextSecondary,
+                        modifier = Modifier.size(if (isCompact) 20.dp else 24.dp)
                     )
                 }
             }
@@ -271,8 +302,8 @@ private fun HeaderSection(
 
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Button(
                 onClick = onToggleMaster,
@@ -280,9 +311,13 @@ private fun HeaderSection(
                     containerColor = if (uiState.masterEnabled) NeonPalette.Cyan else NeonPalette.CardSurfaceElevated,
                     contentColor = if (uiState.masterEnabled) NeonPalette.ObsidianBg else NeonPalette.TextSecondary
                 ),
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(8.dp),
+                contentPadding = PaddingValues(
+                    horizontal = if (isCompact) 10.dp else 16.dp,
+                    vertical = if (isCompact) 6.dp else 10.dp
+                ),
                 modifier = if (uiState.masterEnabled) {
-                    Modifier.neonGlow(NeonPalette.Cyan, radius = 10.dp, cornerRadius = 10.dp, alpha = 0.4f)
+                    Modifier.neonGlow(NeonPalette.Cyan, radius = 8.dp, cornerRadius = 8.dp, alpha = 0.35f)
                 } else {
                     Modifier
                 }
@@ -290,37 +325,46 @@ private fun HeaderSection(
                 Icon(
                     imageVector = Icons.Rounded.PowerSettingsNew,
                     contentDescription = null,
-                    modifier = Modifier.padding(end = 6.dp)
+                    modifier = Modifier
+                        .size(if (isCompact) 16.dp else 18.dp)
+                        .padding(end = 4.dp)
                 )
-                Text(text = if (uiState.masterEnabled) "DSP ON" else "DSP OFF")
+                Text(
+                    text = if (uiState.masterEnabled) "DSP ON" else "DSP OFF",
+                    style = MaterialTheme.typography.labelMedium
+                )
             }
 
             Text(
                 text = "${uiState.outputFormat.badgeText} · ${uiState.outputFormat.deviceTypeLabel}",
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = if (uiState.outputFormat.isHiRes) NeonPalette.Lime else NeonPalette.TextSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
-                    .background(NeonPalette.ObsidianBg, RoundedCornerShape(10.dp))
+                    .background(NeonPalette.ObsidianBg, RoundedCornerShape(8.dp))
                     .border(
                         1.dp,
                         if (uiState.outputFormat.isHiRes) NeonPalette.Lime.copy(alpha = 0.55f) else NeonPalette.Hairline,
-                        RoundedCornerShape(10.dp)
+                        RoundedCornerShape(8.dp)
                     )
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                    .padding(horizontal = 8.dp, vertical = if (isCompact) 6.dp else 9.dp)
             )
 
             Text(
                 text = if (uiState.limiterActive) "LIMITER ACTIVE" else "LIMITER STANDBY",
-                style = MaterialTheme.typography.labelMedium,
+                style = MaterialTheme.typography.labelSmall,
                 color = if (uiState.limiterActive) NeonPalette.LaserRed else NeonPalette.TextMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier
-                    .background(NeonPalette.ObsidianBg, RoundedCornerShape(10.dp))
+                    .background(NeonPalette.ObsidianBg, RoundedCornerShape(8.dp))
                     .border(
                         1.dp,
                         if (uiState.limiterActive) NeonPalette.LaserRed.copy(alpha = 0.65f) else NeonPalette.Hairline,
-                        RoundedCornerShape(10.dp)
+                        RoundedCornerShape(8.dp)
                     )
-                    .padding(horizontal = 12.dp, vertical = 10.dp)
+                    .padding(horizontal = 8.dp, vertical = if (isCompact) 6.dp else 9.dp)
             )
         }
     }
@@ -330,38 +374,45 @@ private fun HeaderSection(
 @Composable
 private fun PresetStripCard(
     activePresetId: String,
+    cardPadding: Dp,
     onSelectPreset: (EqPreset) -> Unit
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(14.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(NeonPalette.CardSurface, shape)
             .border(1.dp, NeonPalette.Hairline, shape)
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(cardPadding),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(
             text = "PRESET KARAKTER SUARA",
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = NeonPalette.TextPrimary
         )
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             BUILT_IN_PRESETS.forEach { preset ->
                 val selected = activePresetId == preset.id
                 FilterChip(
                     selected = selected,
                     onClick = { onSelectPreset(preset) },
-                    label = { Text(preset.name) },
+                    label = {
+                        Text(
+                            text = preset.name,
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1
+                        )
+                    },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = NeonPalette.Cyan.copy(alpha = 0.16f),
                         selectedLabelColor = NeonPalette.Cyan
                     ),
                     modifier = if (selected) {
-                        Modifier.neonGlow(NeonPalette.Cyan, radius = 8.dp, cornerRadius = 8.dp, alpha = 0.25f)
+                        Modifier.neonGlow(NeonPalette.Cyan, radius = 6.dp, cornerRadius = 8.dp, alpha = 0.25f)
                     } else {
                         Modifier
                     }
@@ -379,124 +430,112 @@ private fun EqualizerPanel(
     faderColumnWidth: Dp,
     xAxisLabelStride: Int,
     widthTier: ScreenWidthTier,
+    cardPadding: Dp,
     onEditorModeChange: (EqEditorMode) -> Unit,
     onBandGainChange: (index: Int, gainDb: Float) -> Unit,
     onSmoothCurve: () -> Unit,
     onResetFlat: () -> Unit
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val isCompact = widthTier == ScreenWidthTier.Compact
+    val shape = RoundedCornerShape(14.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(NeonPalette.CardSurface, shape)
             .border(1.dp, NeonPalette.Hairline, shape)
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(cardPadding),
+        verticalArrangement = Arrangement.spacedBy(if (isCompact) 8.dp else 12.dp)
     ) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(
-                modifier = if (widthTier == ScreenWidthTier.Compact) {
-                    Modifier.fillMaxWidth()
-                } else {
-                    Modifier
-                },
-                horizontalArrangement = if (widthTier == ScreenWidthTier.Compact) {
-                    Arrangement.spacedBy(8.dp)
-                } else {
-                    Arrangement.spacedBy(8.dp)
-                }
+                modifier = if (isCompact) Modifier.fillMaxWidth() else Modifier,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 FilterChip(
                     selected = uiState.editorMode == EqEditorMode.SLIDERS,
                     onClick = { onEditorModeChange(EqEditorMode.SLIDERS) },
                     leadingIcon = {
-                        Icon(imageVector = Icons.Rounded.Tune, contentDescription = null)
+                        Icon(
+                            imageVector = Icons.Rounded.Tune,
+                            contentDescription = null,
+                            modifier = Modifier.size(if (isCompact) 16.dp else 18.dp)
+                        )
                     },
                     label = {
                         Text(
-                            text = if (widthTier == ScreenWidthTier.Compact) {
-                                "Faders"
-                            } else {
-                                "Fader Sliders"
-                            },
+                            text = if (isCompact) "Faders" else "Fader Sliders",
+                            style = MaterialTheme.typography.labelSmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     },
-                    modifier = if (widthTier == ScreenWidthTier.Compact) {
-                        Modifier.weight(1f)
-                    } else {
-                        Modifier
-                    }
+                    modifier = if (isCompact) Modifier.weight(1f) else Modifier
                 )
                 FilterChip(
                     selected = uiState.editorMode == EqEditorMode.TOUCH_DRAW,
                     onClick = { onEditorModeChange(EqEditorMode.TOUCH_DRAW) },
                     leadingIcon = {
-                        Icon(imageVector = Icons.Rounded.Draw, contentDescription = null)
+                        Icon(
+                            imageVector = Icons.Rounded.Draw,
+                            contentDescription = null,
+                            modifier = Modifier.size(if (isCompact) 16.dp else 18.dp)
+                        )
                     },
                     label = {
                         Text(
-                            text = if (widthTier == ScreenWidthTier.Compact) {
-                                "Draw Curve"
-                            } else {
-                                "Touch Draw Curve"
-                            },
+                            text = if (isCompact) "Draw" else "Touch Draw Curve",
+                            style = MaterialTheme.typography.labelSmall,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
                     },
-                    modifier = if (widthTier == ScreenWidthTier.Compact) {
-                        Modifier.weight(1f)
-                    } else {
-                        Modifier
-                    }
+                    modifier = if (isCompact) Modifier.weight(1f) else Modifier
                 )
             }
 
             Row(
-                modifier = if (widthTier == ScreenWidthTier.Compact) {
-                    Modifier.fillMaxWidth()
-                } else {
-                    Modifier
-                },
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = if (isCompact) Modifier.fillMaxWidth() else Modifier,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 OutlinedButton(
                     onClick = onSmoothCurve,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = if (widthTier == ScreenWidthTier.Compact) {
-                        Modifier.weight(1f)
-                    } else {
-                        Modifier
-                    }
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(
+                        horizontal = if (isCompact) 8.dp else 14.dp,
+                        vertical = if (isCompact) 4.dp else 8.dp
+                    ),
+                    modifier = if (isCompact) Modifier.weight(1f) else Modifier
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.AutoFixHigh,
                         contentDescription = null,
-                        modifier = Modifier.padding(end = 6.dp)
+                        modifier = Modifier
+                            .size(if (isCompact) 15.dp else 18.dp)
+                            .padding(end = 4.dp)
                     )
-                    Text("Smooth")
+                    Text("Smooth", style = MaterialTheme.typography.labelSmall, maxLines = 1)
                 }
                 OutlinedButton(
                     onClick = onResetFlat,
-                    shape = RoundedCornerShape(10.dp),
-                    modifier = if (widthTier == ScreenWidthTier.Compact) {
-                        Modifier.weight(1f)
-                    } else {
-                        Modifier
-                    }
+                    shape = RoundedCornerShape(8.dp),
+                    contentPadding = PaddingValues(
+                        horizontal = if (isCompact) 8.dp else 14.dp,
+                        vertical = if (isCompact) 4.dp else 8.dp
+                    ),
+                    modifier = if (isCompact) Modifier.weight(1f) else Modifier
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Refresh,
                         contentDescription = null,
-                        modifier = Modifier.padding(end = 6.dp)
+                        modifier = Modifier
+                            .size(if (isCompact) 15.dp else 18.dp)
+                            .padding(end = 4.dp)
                     )
-                    Text("Reset Flat")
+                    Text(if (isCompact) "Flat" else "Reset Flat", style = MaterialTheme.typography.labelSmall, maxLines = 1)
                 }
             }
         }
@@ -505,7 +544,7 @@ private fun EqualizerPanel(
             EqFaderSliders(
                 bandGainsDb = uiState.bandGainsDb,
                 onBandGainChange = onBandGainChange,
-                sliderTrackHeight = (eqHeight - 54.dp).coerceAtLeast(150.dp),
+                sliderTrackHeight = (eqHeight - 44.dp).coerceAtLeast(136.dp),
                 columnWidth = faderColumnWidth
             )
         } else {
@@ -525,22 +564,24 @@ private fun DynamicsControlPanel(
     limiterThresholdDb: Float,
     limiterRatio: Float,
     limiterActive: Boolean,
+    cardPadding: Dp,
+    knobSize: Dp,
     onPreAmpChange: (Float) -> Unit,
     onLimiterThresholdChange: (Float) -> Unit,
     onLimiterRatioChange: (Float) -> Unit
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(14.dp)
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .background(NeonPalette.CardSurface, shape)
             .border(1.dp, NeonPalette.Hairline, shape)
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(cardPadding),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
             text = "PRE-AMP & LIMITER ANTI-PECAH",
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = NeonPalette.TextPrimary
         )
 
@@ -550,29 +591,32 @@ private fun DynamicsControlPanel(
             verticalAlignment = Alignment.CenterVertically
         ) {
             RotaryKnob(
-                label = "Pre-Amp Gain",
+                label = "Pre-Amp",
                 valueText = String.format("%+.1f dB", preAmpDb),
                 value = preAmpDb,
                 valueRange = PRE_AMP_MIN_DB..PRE_AMP_MAX_DB,
                 step = 0.5f,
+                size = knobSize,
                 color = NeonPalette.Cyan,
                 onValueChange = onPreAmpChange
             )
             RotaryKnob(
-                label = "Limiter Thr.",
+                label = "Threshold",
                 valueText = String.format("%.1f dB", limiterThresholdDb),
                 value = limiterThresholdDb,
                 valueRange = LIMITER_MIN_THRESHOLD_DB..LIMITER_MAX_THRESHOLD_DB,
                 step = 0.1f,
+                size = knobSize,
                 color = if (limiterActive) NeonPalette.LaserRed else NeonPalette.Magenta,
                 onValueChange = onLimiterThresholdChange
             )
             RotaryKnob(
-                label = "Limiter Ratio",
+                label = "Ratio",
                 valueText = if (limiterRatio >= 95f) "LIMIT" else "${limiterRatio.toInt()}:1",
                 value = limiterRatio,
                 valueRange = 10f..100f,
                 step = 5f,
+                size = knobSize,
                 color = NeonPalette.Lime,
                 onValueChange = onLimiterRatioChange
             )
@@ -587,6 +631,7 @@ private fun RotaryKnob(
     value: Float,
     valueRange: ClosedFloatingPointRange<Float>,
     step: Float,
+    size: Dp,
     color: Color,
     onValueChange: (Float) -> Unit
 ) {
@@ -597,8 +642,8 @@ private fun RotaryKnob(
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-        modifier = Modifier.padding(horizontal = 4.dp)
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+        modifier = Modifier.padding(horizontal = 2.dp)
     ) {
         Text(
             text = label,
@@ -609,7 +654,7 @@ private fun RotaryKnob(
         )
         Box(
             modifier = Modifier
-                .size(72.dp)
+                .size(size)
                 .pointerInput(valueRange.start, valueRange.endInclusive, step) {
                     detectDragGestures { change, dragAmount ->
                         change.consume()
@@ -623,8 +668,8 @@ private fun RotaryKnob(
             contentAlignment = Alignment.Center
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
-                val strokeWidth = 5.dp.toPx()
-                val radius = size.minDimension / 2f - strokeWidth
+                val strokeWidth = if (size < 64.dp) 4.dp.toPx() else 5.dp.toPx()
+                val radius = this.size.minDimension / 2f - strokeWidth
                 drawArc(
                     color = NeonPalette.Hairline,
                     startAngle = 135f,
@@ -658,7 +703,7 @@ private fun RotaryKnob(
                 val indicatorRadius = radius * 0.48f
                 drawCircle(
                     color = color,
-                    radius = 4.dp.toPx(),
+                    radius = if (size < 64.dp) 3.dp.toPx() else 4.dp.toPx(),
                     center = Offset(
                         center.x + cos(angleRadians) * indicatorRadius,
                         center.y + sin(angleRadians) * indicatorRadius
@@ -668,8 +713,9 @@ private fun RotaryKnob(
         }
         Text(
             text = valueText,
-            style = MaterialTheme.typography.labelMedium,
-            color = color
+            style = MaterialTheme.typography.labelSmall,
+            color = color,
+            maxLines = 1
         )
     }
 }
