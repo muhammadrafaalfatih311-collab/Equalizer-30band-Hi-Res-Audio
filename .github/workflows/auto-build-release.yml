@@ -1,4 +1,4 @@
-- name: Auto Build & Sign APK / AAB
+name: Auto Build & Sign APK / AAB
 
 on:
   push:
@@ -6,6 +6,17 @@ on:
       - main
       - master
   workflow_dispatch:
+    inputs:
+      bump_type:
+        description: 'Jenis kenaikan versi otomatis (patch / minor / major / none)'
+        required: true
+        default: 'patch'
+        type: choice
+        options:
+          - patch
+          - minor
+          - major
+          - none
 
 permissions:
   contents: write
@@ -34,12 +45,18 @@ jobs:
 
       - name: Bump Release Version & Sync README
         run: |
-          chmod +x release-version.sh sync-readme.sh
-          ./release-version.sh patch
-          bash sync-readme.sh
+          BUMP_MODE="${{ github.event.inputs.bump_type || 'patch' }}"
+          if [[ "${BUMP_MODE}" != "none" && -f "release-version.sh" ]]; then
+            chmod +x release-version.sh
+            ./release-version.sh "${BUMP_MODE}"
+          fi
+          if [[ -f "sync-readme.sh" ]]; then
+            chmod +x sync-readme.sh
+            bash sync-readme.sh
+          fi
           if [[ -n "$(git status --porcelain app/build.gradle.kts README.md)" ]]; then
             git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git config user.email "41898282+github-actions[bot]@https://github.com"
             git add app/build.gradle.kts README.md
             git commit -m "chore: bump release version [skip ci]"
             git push origin "HEAD:${GITHUB_REF_NAME}"
@@ -65,7 +82,7 @@ jobs:
         run: |
           if [[ -n "${SIGNING_KEY}" && -n "${KEY_STORE_PASSWORD}" && -n "${ALIAS}" && -n "${KEY_PASSWORD}" ]]; then
             echo "Using permanent Google Play keystore from GitHub Secrets."
-            echo "${SIGNING_KEY}" | base64 --decode > "${GITHUB_WORKSPACE}/release.jks"
+            printf '%s' "${SIGNING_KEY}" | tr -d '\n\r ' | base64 --decode > "${GITHUB_WORKSPACE}/release.jks"
             echo "KEYSTORE_FILE=${GITHUB_WORKSPACE}/release.jks" >> "$GITHUB_ENV"
             echo "KEYSTORE_PASSWORD=${KEY_STORE_PASSWORD}" >> "$GITHUB_ENV"
             echo "KEY_ALIAS=${ALIAS}" >> "$GITHUB_ENV"
