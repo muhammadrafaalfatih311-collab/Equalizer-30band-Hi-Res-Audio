@@ -18,7 +18,6 @@ permissions:
 
 jobs:
   gemini-assistant:
-    # Berjalan jika dipicu manual (workflow_dispatch) ATAU dari komentar @gemini-cli pemilik/kolaborator
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'issue_comment' &&
@@ -27,7 +26,7 @@ jobs:
         github.event.comment.author_association == 'MEMBER' ||
         github.event.comment.author_association == 'COLLABORATOR'))
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     steps:
       - name: Checkout repository
@@ -48,7 +47,7 @@ jobs:
             {
               "model": {
                 "name": "gemini-3.5-flash-lite",
-                "maxSessionTurns": 10
+                "maxSessionTurns": -1
               }
             }
           prompt: |
@@ -57,7 +56,7 @@ jobs:
             "${USER_PROMPT}"
 
             Langkah kerja:
-            1. Analisis kode di repositori sesuai permintaan tersebut.
+            1. Analisis kode di repositori secara efisien (gunakan pencarian/listing sekaligus agar hemat giliran).
             2. Jika diminta mengubah kode, buat branch baru, terapkan perubahan, dan buka Pull Request menggunakan perintah gh.
             3. Jika variabel ISSUE_NUMBER tidak kosong (saat ini bernilai: "${ISSUE_NUMBER}"), tulis jawaban lengkap atau ringkasan tindakanmu sebagai komentar ke Issue/PR #${ISSUE_NUMBER} menggunakan perintah:
                gh issue comment ${ISSUE_NUMBER} --repo "${REPOSITORY}" --body "<jawaban kamu>"
