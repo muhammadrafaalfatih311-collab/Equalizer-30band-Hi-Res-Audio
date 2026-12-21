@@ -100,6 +100,7 @@ fun AiEqDialog(
                     )
                 }
             }
+}
 
             HorizontalDivider(color = NeonPalette.Hairline)
 
