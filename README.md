@@ -1,7 +1,7 @@
 # PRO 30-BAND GLOBAL DSP
 
 <!-- AUTO-SYNC:BADGES:START -->
-![Version](https://img.shields.io/badge/version-1.0.7-00F3FF?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.0.8-00F3FF?style=flat-square)
 ![Min SDK](https://img.shields.io/badge/minSdk-28-B537F2?style=flat-square)
 ![Target SDK](https://img.shields.io/badge/targetSdk-35-39FF14?style=flat-square)
 ![Build](https://github.com/muhammadrafaalfatih311-collab/Equalizer-30band-Hi-Res-Audio/actions/workflows/auto-build-release.yml/badge.svg)
@@ -19,7 +19,7 @@ Aplikasi Android pemrosesan audio global (**Global Output Mix — Audio Session 
 | Properti | Nilai |
 | --- | --- |
 | Application ID | `com.rafa.pro30banddsp` |
-| Versi | `1.0.7` (versionCode `7`) |
+| Versi | `1.0.8` (versionCode `8`) |
 | compileSdk / targetSdk | `35` / `35` |
 | minSdk | `28` (Wajib untuk `DynamicsProcessing`) |
 | Repository | `muhammadrafaalfatih311-collab/Equalizer-30band-Hi-Res-Audio` |
