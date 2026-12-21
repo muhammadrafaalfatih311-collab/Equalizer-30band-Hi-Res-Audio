@@ -1,0 +1,31 @@
+name: Run Gemini CLI
+
+on:
+  workflow_dispatch:
+    inputs:
+      perintah:
+        description: 'Perintah untuk Gemini CLI'
+        required: true
+        default: 'Audit proyek ini dan temukan potensi bug.'
+
+jobs:
+  run-gemini:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Kode
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instal & Jalankan Gemini CLI
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          npm install -g @google/gemini-cli
+          gemini --version
+          gemini -p "${{ github.event.inputs.perintah }}"
