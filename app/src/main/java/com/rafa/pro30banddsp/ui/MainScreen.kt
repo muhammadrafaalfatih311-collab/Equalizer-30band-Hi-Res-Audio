@@ -102,6 +102,7 @@ fun MainScreen(
     ) {
         HeaderSection(
             uiState = uiState,
+            widthTier = metrics.widthTier,
             onToggleMaster = onToggleMaster,
             onOpenAiEqDialog = onOpenAiEqDialog,
             onOpenAboutDialog = onOpenAboutDialog
@@ -198,6 +199,7 @@ fun MainScreen(
 @Composable
 private fun HeaderSection(
     uiState: DspUiState,
+    widthTier: com.rafa.pro30banddsp.ui.layout.ScreenWidthTier,
     onToggleMaster: () -> Unit,
     onOpenAiEqDialog: () -> Unit,
     onOpenAboutDialog: () -> Unit
@@ -225,7 +227,11 @@ private fun HeaderSection(
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = "PRO 30-BAND GLOBAL DSP",
-                    style = MaterialTheme.typography.titleLarge,
+                    style = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
+                        MaterialTheme.typography.titleMedium
+                    } else {
+                        MaterialTheme.typography.titleLarge
+                    },
                     color = NeonPalette.Cyan
                 )
                 Text(
@@ -378,7 +384,7 @@ private fun EqualizerPanel(
     ) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

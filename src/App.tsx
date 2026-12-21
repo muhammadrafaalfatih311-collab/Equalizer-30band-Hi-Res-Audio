@@ -281,16 +281,16 @@ export default function App() {
     <div className="min-h-screen bg-[#06080D] text-[#E6EEFF] flex flex-col">
       {/* Strict 3-zone top bar */}
       <header className="sticky top-0 z-30 bg-[#06080D]/90 backdrop-blur-md border-b border-[#202A3D]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4 sm:gap-8">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 min-h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4 lg:gap-8">
           <button
             type="button"
             onClick={() => setActiveTab('console')}
-            className="text-base sm:text-lg font-extrabold tracking-tight text-[#00F3FF] whitespace-nowrap shrink-0 cursor-pointer"
+            className="min-w-0 flex-1 text-left text-sm sm:text-base lg:text-lg font-extrabold tracking-tight text-[#00F3FF] leading-tight truncate cursor-pointer"
           >
             PRO 30-BAND GLOBAL DSP
           </button>
 
-          <nav aria-label="Navigasi utama" className="hidden md:flex items-center gap-6 text-sm font-medium">
+          <nav aria-label="Navigasi utama" className="hidden lg:flex items-center justify-center gap-3 lg:gap-6 text-sm font-medium">
             <button
               type="button"
               onClick={() => setActiveTab('console')}
@@ -329,15 +329,16 @@ export default function App() {
           <button
             type="button"
             onClick={() => setShowAiModal(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg bg-[#B537F2] text-white hover:bg-[#C655FF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            aria-label="AI Smart EQ"
+            className="inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto px-0 sm:px-3 lg:px-4 py-0 sm:py-2 text-xs font-semibold rounded-lg bg-[#B537F2] text-white hover:bg-[#C655FF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5" />
-            <span>AI Smart EQ</span>
+            <span className="hidden sm:inline">AI Smart EQ</span>
           </button>
         </div>
 
         {/* Mobile navigation row */}
-        <div className="md:hidden flex items-center justify-around border-t border-[#202A3D]/60 px-2">
+        <div className="lg:hidden grid grid-cols-3 border-t border-[#202A3D]/60 px-1">
           {(
             [
               ['console', 'DSP Console'],
@@ -349,7 +350,7 @@ export default function App() {
               key={tab}
               type="button"
               onClick={() => setActiveTab(tab)}
-              className={`py-2.5 px-3 text-xs font-medium border-b-2 transition-colors whitespace-nowrap cursor-pointer ${
+              className={`min-w-0 min-h-10 px-1 py-2 text-[11px] leading-tight text-center font-medium border-b-2 transition-colors cursor-pointer ${
                 activeTab === tab
                   ? 'border-[#00F3FF] text-[#00F3FF]'
                   : 'border-transparent text-[#93A4C3]'
