@@ -1,4 +1,4 @@
-package com.rafa.pro30banddsp
+paket com.rafa.pro30banddsp
 
 import android.Manifest
 import android.content.ComponentName
@@ -25,7 +25,6 @@ import com.rafa.pro30banddsp.dsp.HiResAudioMonitor
 import com.rafa.pro30banddsp.dsp.PostDspVisualizerEngine
 import com.rafa.pro30banddsp.model.AiEqResult
 import com.rafa.pro30banddsp.model.DspUiState
-import com.rafa.pro30banddsp.model.EqEditorMode
 import com.rafa.pro30banddsp.model.EqPreset
 import com.rafa.pro30banddsp.model.smoothEqCurve
 import com.rafa.pro30banddsp.service.DspForegroundService
@@ -35,26 +34,26 @@ import com.rafa.pro30banddsp.ui.components.AiEqDialog
 import com.rafa.pro30banddsp.ui.theme.Pro30BandGlobalDspTheme
 import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() {
+kelas MainActivity : ComponentActivity() {
 
     private lateinit var preferences: DspPreferences
     private lateinit var hiResMonitor: HiResAudioMonitor
     private lateinit var visualizerEngine: PostDspVisualizerEngine
 
-    private var dspService: DspForegroundService? = null
-    private var serviceBound = false
+    var pribadi dspService: DspForegroundService? = nol
+    var pribadi serviceBound = salah
 
-    private var uiState by mutableStateOf(DspUiState())
-    private var showAiDialog by mutableStateOf(false)
-    private var showAboutDialog by mutableStateOf(false)
+    variabel pribadi uiState oleh mutableStateOf(DspUiState())
+    variabel privat showAiDialog berdasarkan mutableStateOf(false)
+    variabel privat showAboutDialog berdasarkan mutableStateOf(false)
     private var aiGenerating by mutableStateOf(false)
-    private var aiError by mutableStateOf<String?>(null)
-    private var aiLastResult by mutableStateOf<AiEqResult?>(null)
+    variabel pribadi aiError oleh mutableStateOf<String?>(null)
+    variabel privat aiLastResult oleh mutableStateOf<AiEqResult?>(null)
 
     private val audioPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
+    ) { diberikan ->
+        jika (diizinkan) {
             val started = visualizerEngine.start(GlobalDsp30Engine.GLOBAL_AUDIO_SESSION_ID)
             uiState = uiState.copy(visualizerGranted = started)
         } else {
@@ -64,14 +63,15 @@ class MainActivity : ComponentActivity() {
 
     private val notificationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { /* Notifikasi opsional pada Android 13+; service tetap berjalan */ }
+    ) { /* Pemberitahuan opsional pada Android 13+; layanan tetap berjalan */ }
 
     private val serviceConnection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
             val localBinder = service as? DspForegroundService.LocalBinder ?: return
-            dspService = localBinder.getService()
+            val boundService = localBinder.getService()
+            dspService = boundService
             serviceBound = true
-            val engine = localBinder.getService().dspEngine
+            val engine = boundService.dspEngine
             uiState = uiState.copy(
                 engineStatus = engine.statusMessage,
                 engineUsingFallback = engine.isUsingFallback,
@@ -100,17 +100,19 @@ class MainActivity : ComponentActivity() {
         )
 
         hiResMonitor = HiResAudioMonitor(this) { format ->
-            uiState = uiState.copy(outputFormat = format)
+            runOnUiThread {
+                uiState = uiState.copy(outputFormat = format)
+            }
         }
         hiResMonitor.start()
 
         visualizerEngine = PostDspVisualizerEngine { levels, peaks ->
             runOnUiThread {
                 uiState = uiState.copy(
-                    visualizerLevels = levels,
-                    visualizerPeaks = peaks,
+                    visualizerLevels = level,
+                    visualizerPeaks = puncak,
                     limiterActive = dspService?.dspEngine?.isLimiterLikelyEngaging() == true ||
-                        peaks.any { it > 0.94f }
+                        puncak.apa pun { itu > 0,94f }
                 )
             }
         }
@@ -118,7 +120,7 @@ class MainActivity : ComponentActivity() {
         requestNotificationPermissionIfNeeded()
         startAndBindDspService()
 
-        if (hasRecordAudioPermission()) {
+        jika (hasRecordAudioPermission()) {
             val started = visualizerEngine.start(GlobalDsp30Engine.GLOBAL_AUDIO_SESSION_ID)
             uiState = uiState.copy(visualizerGranted = started)
         }
@@ -127,7 +129,7 @@ class MainActivity : ComponentActivity() {
             Pro30BandGlobalDspTheme {
                 val scope = rememberCoroutineScope()
 
-                MainScreen(
+                Layar Utama(
                     uiState = uiState,
                     onToggleMaster = ::toggleMaster,
                     onBandGainChange = ::updateBandGain,
@@ -148,7 +150,7 @@ class MainActivity : ComponentActivity() {
                     onOpenAboutDialog = { showAboutDialog = true }
                 )
 
-                if (showAiDialog) {
+                jika (showAiDialog) {
                     AiEqDialog(
                         isGenerating = aiGenerating,
                         errorMessage = aiError,
@@ -165,7 +167,7 @@ class MainActivity : ComponentActivity() {
                                     apiKey = preferences.getGoogleApiKey()
                                 )
                                 aiGenerating = false
-                                result.onSuccess { eq ->
+                                hasil.onSuccess { eq ->
                                     aiLastResult = eq
                                     applyGainsAndDynamics(
                                         gains = eq.bandGainsDb,
@@ -177,11 +179,11 @@ class MainActivity : ComponentActivity() {
                                     aiError = err.message
                                 }
                             }
-                        },
+                        }
                     )
                 }
 
-                if (showAboutDialog) {
+                jika (showAboutDialog) {
                     AboutDialog(onDismiss = { showAboutDialog = false })
                 }
             }
@@ -199,15 +201,15 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-    private fun updateBandGain(index: Int, gainDb: Float) {
+    fungsi pribadi updateBandGain(indeks: Int, gainDb: Float) {
         val updated = uiState.bandGainsDb.toMutableList()
-        if (index !in updated.indices) return
-        updated[index] = gainDb.coerceIn(-15f, 15f)
+        jika (indeks !in dalam updated.indices) kembalikan
+        diperbarui[indeks] = gainDb.coerceIn(-15f, 15f)
         preferences.saveBandGains(updated)
         preferences.saveActivePresetId("custom")
         dspService?.dspEngine?.setBandGain(index, updated[index])
         uiState = uiState.copy(
-            bandGainsDb = updated,
+            bandGainsDb = diperbarui,
             activePresetId = "custom",
             limiterActive = dspService?.dspEngine?.isLimiterLikelyEngaging() == true
         )
@@ -239,7 +241,7 @@ class MainActivity : ComponentActivity() {
             setLimiterConfig(true, limiterThreshold, uiState.limiterRatio)
         }
         uiState = uiState.copy(
-            bandGainsDb = gains,
+            bandGainsDb = gain,
             preAmpDb = preAmp,
             limiterThresholdDb = limiterThreshold,
             activePresetId = presetId,
@@ -247,17 +249,18 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-    private fun smoothCurve() {
+    fungsi pribadi smoothCurve() {
         val smoothed = smoothEqCurve(uiState.bandGainsDb)
         preferences.saveBandGains(smoothed)
+        preferences.saveActivePresetId("custom")
         dspService?.dspEngine?.setAllBandGains(smoothed)
         uiState = uiState.copy(
-            bandGainsDb = smoothed,
+            bandGainsDb = dihaluskan,
             activePresetId = "custom"
         )
     }
 
-    private fun resetFlat() {
+    fungsi pribadi resetFlat() {
         val flat = List(30) { 0f }
         applyGainsAndDynamics(flat, 0f, -0.5f, "flat")
     }
@@ -283,16 +286,16 @@ class MainActivity : ComponentActivity() {
     private fun updateLimiterRatio(ratio: Float) {
         preferences.saveLimiterRatio(ratio)
         dspService?.dspEngine?.setLimiterConfig(true, uiState.limiterThresholdDb, ratio)
-        uiState = uiState.copy(limiterRatio = ratio)
+        uiState = uiState.copy(limiterRatio = rasio)
     }
 
     private fun hasRecordAudioPermission(): Boolean =
         ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) ==
             PackageManager.PERMISSION_GRANTED
 
-    private fun requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+    fungsi pribadi requestNotificationPermissionIfNeeded() {
+        jika (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            jika (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS))
                 != PackageManager.PERMISSION_GRANTED
             ) {
                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -300,7 +303,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun startAndBindDspService() {
+    kesenangan pribadi startAndBindDspService() {
         val intent = Intent(this, DspForegroundService::class.java)
         ContextCompat.startForegroundService(this, intent)
         bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
@@ -309,7 +312,7 @@ class MainActivity : ComponentActivity() {
     override fun onDestroy() {
         visualizerEngine.stop()
         hiResMonitor.stop()
-        if (serviceBound) {
+        jika (serviceBound) {
             unbindService(serviceConnection)
             serviceBound = false
         }
