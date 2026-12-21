@@ -45,7 +45,8 @@ jobs:
             2. Jika diminta mengubah kode, buat branch baru, terapkan perubahan, dan buka Pull Request menggunakan perintah `gh`.
             3. Tulis jawaban lengkap atau ringkasan tindakanmu sebagai komentar ke Issue/PR #${ISSUE_NUMBER} menggunakan perintah:
                `gh issue comment ${ISSUE_NUMBER} --repo "${REPOSITORY}" --body "<jawaban kamu>"`
-       - name: Auto Build & Sign APK / AAB
+    
+- name: Auto Build & Sign APK / AAB
 
 on:
   push:
