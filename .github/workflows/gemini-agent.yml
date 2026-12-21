@@ -1,6 +1,12 @@
 name: Gemini AI Agent
 
 on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: 'Instruksi atau tugas untuk Gemini CLI'
+        required: true
+        default: 'Periksa struktur proyek ini dan jelaskan ringkasannya.'
   issue_comment:
     types: [created]
 
@@ -12,12 +18,14 @@ permissions:
 
 jobs:
   gemini-assistant:
-    # Hanya merespons komentar yang menyebut @gemini-cli dari pemilik/kolaborator repo
+    # Berjalan jika dipicu manual (workflow_dispatch) ATAU dari komentar @gemini-cli pemilik/kolaborator
     if: >-
-      contains(github.event.comment.body, '@gemini-cli') &&
-      (github.event.comment.author_association == 'OWNER' ||
-       github.event.comment.author_association == 'MEMBER' ||
-       github.event.comment.author_association == 'COLLABORATOR')
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'issue_comment' &&
+       contains(github.event.comment.body, '@gemini-cli') &&
+       (github.event.comment.author_association == 'OWNER' ||
+        github.event.comment.author_association == 'MEMBER' ||
+        github.event.comment.author_association == 'COLLABORATOR'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -30,10 +38,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GEMINI_MODEL: "gemini-2.5-flash"
+          GEMINI_CLI_TRUST_WORKSPACE: 'true'
+          USER_PROMPT: ${{ github.event.inputs.prompt || github.event.comment.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          REPOSITORY: ${{ github.repository }}
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
-          prompt: |
-            ${{ github.event.inputs.prompt || github.event.comment.body }}
           settings: |
             {
               "model": {
@@ -41,20 +51,14 @@ jobs:
                 "maxSessionTurns": 10
               }
             }
-          GEMINI_CLI_TRUST_WORKSPACE: 'true'
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          USER_PROMPT: ${{ github.event.comment.body }}
-          ISSUE_NUMBER: ${{ github.event.issue.number }}
-          REPOSITORY: ${{ github.repository }}
-        with:
-          gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
           prompt: |
             Kamu adalah agen AI developer untuk repositori ${REPOSITORY}.
-            Seseorang memanggilmu di Issue/PR nomor #${ISSUE_NUMBER} dengan pesan:
+            Instruksi pengguna:
             "${USER_PROMPT}"
 
-            Instruksi:
+            Langkah kerja:
             1. Analisis kode di repositori sesuai permintaan tersebut.
-            2. Jika diminta mengubah kode, buat branch baru, terapkan perubahan, dan buka Pull Request menggunakan perintah `gh`.
-            3. Tulis jawaban lengkap atau ringkasan tindakanmu sebagai komentar ke Issue/PR #${ISSUE_NUMBER} menggunakan perintah:
-               `gh issue comment ${ISSUE_NUMBER} --repo "${REPOSITORY}" --body "<jawaban kamu>"`
+            2. Jika diminta mengubah kode, buat branch baru, terapkan perubahan, dan buka Pull Request menggunakan perintah gh.
+            3. Jika variabel ISSUE_NUMBER tidak kosong (saat ini bernilai: "${ISSUE_NUMBER}"), tulis jawaban lengkap atau ringkasan tindakanmu sebagai komentar ke Issue/PR #${ISSUE_NUMBER} menggunakan perintah:
+               gh issue comment ${ISSUE_NUMBER} --repo "${REPOSITORY}" --body "<jawaban kamu>"
+            4. Jika ISSUE_NUMBER kosong (dijalankan manual lewat workflow_dispatch), cukup tampilkan jawaban lengkap dan ringkasan tindakanmu di output akhir.
