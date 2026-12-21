@@ -181,7 +181,7 @@ export function TouchDrawEqCanvas({ bandGainsDb, onChangeGains }: TouchDrawEqCan
       <canvas
         ref={canvasRef}
         data-testid="touch-draw-eq-canvas"
-        className="block w-full h-[248px] touch-none cursor-crosshair"
+        className="touch-draw-canvas block w-full touch-none cursor-crosshair"
         onPointerDown={(e) => {
           draggingRef.current = true;
           e.currentTarget.setPointerCapture(e.pointerId);

@@ -27,6 +27,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.rafa.pro30banddsp.ui.theme.NeonPalette
@@ -63,18 +64,23 @@ fun PostDspVisualizerBar(
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
                 text = "POST-DSP SPECTRUM ANALYZER",
                 style = MaterialTheme.typography.labelMedium,
-                color = NeonPalette.TextPrimary
+                color = NeonPalette.TextPrimary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
             )
             Text(
                 text = if (hasPermission) "30-BAR FFT · SESSION 0" else "IZIN AUDIO DIPERLUKAN",
                 style = MaterialTheme.typography.labelSmall,
-                color = if (hasPermission) NeonPalette.Cyan else NeonPalette.TextMuted
+                color = if (hasPermission) NeonPalette.Cyan else NeonPalette.TextMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
 

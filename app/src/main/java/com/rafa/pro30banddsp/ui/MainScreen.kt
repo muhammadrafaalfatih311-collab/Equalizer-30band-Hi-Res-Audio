@@ -50,6 +50,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.rafa.pro30banddsp.model.BUILT_IN_PRESETS
 import com.rafa.pro30banddsp.model.DspUiState
@@ -150,6 +151,7 @@ fun MainScreen(
                         eqHeight = metrics.eqEditorHeight,
                         faderColumnWidth = metrics.faderColumnWidth,
                         xAxisLabelStride = metrics.xAxisLabelStride,
+                        widthTier = metrics.widthTier,
                         onEditorModeChange = onEditorModeChange,
                         onBandGainChange = onBandGainChange,
                         onSmoothCurve = onSmoothCurve,
@@ -175,6 +177,7 @@ fun MainScreen(
                 eqHeight = metrics.eqEditorHeight,
                 faderColumnWidth = metrics.faderColumnWidth,
                 xAxisLabelStride = metrics.xAxisLabelStride,
+                widthTier = metrics.widthTier,
                 onEditorModeChange = onEditorModeChange,
                 onBandGainChange = onBandGainChange,
                 onSmoothCurve = onSmoothCurve,
@@ -232,7 +235,9 @@ private fun HeaderSection(
                     } else {
                         MaterialTheme.typography.titleLarge
                     },
-                    color = NeonPalette.Cyan
+                    color = NeonPalette.Cyan,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = uiState.engineStatus,
@@ -368,6 +373,7 @@ private fun EqualizerPanel(
     eqHeight: androidx.compose.ui.unit.Dp,
     faderColumnWidth: androidx.compose.ui.unit.Dp,
     xAxisLabelStride: Int,
+    widthTier: com.rafa.pro30banddsp.ui.layout.ScreenWidthTier,
     onEditorModeChange: (EqEditorMode) -> Unit,
     onBandGainChange: (index: Int, gainDb: Float) -> Unit,
     onSmoothCurve: () -> Unit,
@@ -387,14 +393,40 @@ private fun EqualizerPanel(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
+                    Modifier.fillMaxWidth()
+                } else {
+                    Modifier
+                },
+                horizontalArrangement = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
+                    Arrangement.SpaceEvenly
+                } else {
+                    Arrangement.spacedBy(8.dp)
+                }
+            ) {
                 FilterChip(
                     selected = uiState.editorMode == EqEditorMode.SLIDERS,
                     onClick = { onEditorModeChange(EqEditorMode.SLIDERS) },
                     leadingIcon = {
                         Icon(imageVector = Icons.Rounded.Tune, contentDescription = null)
                     },
-                    label = { Text("Fader Sliders") }
+                    label = {
+                        Text(
+                            text = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
+                                "Faders"
+                            } else {
+                                "Fader Sliders"
+                            },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    modifier = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
+                        Modifier.weight(1f)
+                    } else {
+                        Modifier
+                    }
                 )
                 FilterChip(
                     selected = uiState.editorMode == EqEditorMode.TOUCH_DRAW,
@@ -402,14 +434,45 @@ private fun EqualizerPanel(
                     leadingIcon = {
                         Icon(imageVector = Icons.Rounded.Draw, contentDescription = null)
                     },
-                    label = { Text("Touch Draw Curve") }
+                    label = {
+                        Text(
+                            text = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
+                                "Draw Curve"
+                            } else {
+                                "Touch Draw Curve"
+                            },
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    modifier = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
+                        Modifier.weight(1f)
+                    } else {
+                        Modifier
+                    }
                 )
             }
 
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                modifier = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
+                    Modifier.fillMaxWidth()
+                } else {
+                    Modifier
+                },
+                horizontalArrangement = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
+                    Arrangement.SpaceEvenly
+                } else {
+                    Arrangement.spacedBy(8.dp)
+                }
+            ) {
                 OutlinedButton(
                     onClick = onSmoothCurve,
-                    shape = RoundedCornerShape(10.dp)
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
+                        Modifier.weight(1f)
+                    } else {
+                        Modifier
+                    }
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.AutoFixHigh,
@@ -420,7 +483,12 @@ private fun EqualizerPanel(
                 }
                 OutlinedButton(
                     onClick = onResetFlat,
-                    shape = RoundedCornerShape(10.dp)
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = if (widthTier == com.rafa.pro30banddsp.ui.layout.ScreenWidthTier.Compact) {
+                        Modifier.weight(1f)
+                    } else {
+                        Modifier
+                    }
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Refresh,

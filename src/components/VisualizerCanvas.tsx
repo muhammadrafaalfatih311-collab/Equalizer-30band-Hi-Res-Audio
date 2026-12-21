@@ -233,7 +233,7 @@ export function VisualizerCanvas({
         <canvas
           ref={canvasRef}
           data-testid="post-dsp-visualizer"
-          className="block w-full h-36 sm:h-40"
+          className="block w-full h-32 sm:h-40"
         />
         <div className="flex items-center justify-between px-3 pb-2 text-[10px] font-mono text-[#647594] tabular-nums">
           <span>{ISO_30_BAND_LABELS[0]} Hz</span>

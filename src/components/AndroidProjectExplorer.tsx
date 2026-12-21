@@ -149,7 +149,7 @@ export function AndroidProjectExplorer() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        <div className="lg:col-span-4 rounded-2xl bg-[#0F131D] border border-[#202A3D] p-3 flex flex-col max-h-[600px]">
+        <div className="lg:col-span-4 rounded-2xl bg-[#0F131D] border border-[#202A3D] p-3 flex flex-col h-64 lg:h-[600px]">
           <div className="relative mb-3">
             <Search className="w-3.5 h-3.5 text-[#647594] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -194,7 +194,7 @@ export function AndroidProjectExplorer() {
           </div>
         </div>
 
-        <div className="lg:col-span-8 rounded-2xl bg-[#0F131D] border border-[#202A3D] flex flex-col max-h-[600px] overflow-hidden">
+        <div className="source-code-view lg:col-span-8 rounded-2xl bg-[#0F131D] border border-[#202A3D] flex flex-col overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 border-b border-[#202A3D]">
             <div className="min-w-0">
               <p className="text-xs font-mono text-[#EAF2FF] truncate">

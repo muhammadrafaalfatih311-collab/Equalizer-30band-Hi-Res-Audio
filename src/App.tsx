@@ -362,9 +362,9 @@ export default function App() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-5">
+      <main className="app-main flex-1 space-y-5">
         {/* Workspace status & quick control strip */}
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#0F131D] border border-[#202A3D] px-4 py-3">
+        <div className="workspace-strip rounded-2xl bg-[#0F131D] border border-[#202A3D] px-4 py-3">
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
@@ -392,7 +392,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="workspace-actions">
             {activeTab !== 'source' && (
               <a
                 href="/api/download-android-project"
@@ -527,8 +527,8 @@ export default function App() {
 
               {/* 30-Band EQ Panel */}
               <section className="rounded-2xl bg-[#0F131D] border border-[#202A3D] p-4 sm:p-5 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#06080D] border border-[#202A3D]">
+                <div className="eq-toolbar">
+                  <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#06080D] border border-[#202A3D] max-w-full">
                     <button
                       type="button"
                       onClick={() => setEqMode('sliders')}
@@ -555,7 +555,7 @@ export default function App() {
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="eq-toolbar-actions">
                     <button
                       type="button"
                       onClick={handleSmoothCurve}

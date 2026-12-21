@@ -17,6 +17,7 @@ enum class ScreenWidthTier {
 data class ResponsiveMetrics(
     val widthTier: ScreenWidthTier,
     val isLandscape: Boolean,
+    val isShortHeight: Boolean,
     val useTwoColumnLayout: Boolean,
     val screenPadding: Dp,
     val sectionSpacing: Dp,
@@ -34,7 +35,9 @@ data class ResponsiveMetrics(
 fun rememberResponsiveMetrics(): ResponsiveMetrics {
     val configuration = LocalConfiguration.current
     val widthDp = configuration.screenWidthDp
+    val heightDp = configuration.screenHeightDp
     val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val isShortHeight = heightDp < 600
 
     val tier = when {
         widthDp < 600 -> ScreenWidthTier.Compact
@@ -42,26 +45,29 @@ fun rememberResponsiveMetrics(): ResponsiveMetrics {
         else -> ScreenWidthTier.Expanded
     }
 
-    val useTwoColumn = isLandscape || tier == ScreenWidthTier.Expanded
+    val useTwoColumn = (isLandscape && widthDp >= 720) || tier == ScreenWidthTier.Expanded
 
     return ResponsiveMetrics(
         widthTier = tier,
         isLandscape = isLandscape,
+        isShortHeight = isShortHeight,
         useTwoColumnLayout = useTwoColumn,
         screenPadding = when (tier) {
-            ScreenWidthTier.Compact -> 14.dp
-            ScreenWidthTier.Medium -> 18.dp
+            ScreenWidthTier.Compact -> 10.dp
+            ScreenWidthTier.Medium -> 16.dp
             ScreenWidthTier.Expanded -> 24.dp
         },
-        sectionSpacing = if (isLandscape) 12.dp else 14.dp,
+        sectionSpacing = if (isLandscape || isShortHeight) 10.dp else 14.dp,
         visualizerHeight = when {
-            isLandscape -> 112.dp
-            tier == ScreenWidthTier.Compact -> 136.dp
+            isLandscape -> 104.dp
+            isShortHeight -> 120.dp
+            tier == ScreenWidthTier.Compact -> 128.dp
             else -> 160.dp
         },
         eqEditorHeight = when {
-            isLandscape -> 230.dp
-            tier == ScreenWidthTier.Compact -> 268.dp
+            isLandscape -> 210.dp
+            isShortHeight -> 220.dp
+            tier == ScreenWidthTier.Compact -> 252.dp
             else -> 300.dp
         },
         faderColumnWidth = when (tier) {

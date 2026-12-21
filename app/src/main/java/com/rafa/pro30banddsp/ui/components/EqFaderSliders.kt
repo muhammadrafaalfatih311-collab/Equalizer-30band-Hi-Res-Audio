@@ -50,7 +50,7 @@ fun EqFaderSliders(
             .fillMaxWidth()
             .background(NeonPalette.ObsidianBg, RoundedCornerShape(12.dp))
             .border(1.dp, NeonPalette.Hairline.copy(alpha = 0.8f), RoundedCornerShape(12.dp)),
-        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         itemsIndexed(ISO_30_BAND_LABELS) { index, freqLabel ->
