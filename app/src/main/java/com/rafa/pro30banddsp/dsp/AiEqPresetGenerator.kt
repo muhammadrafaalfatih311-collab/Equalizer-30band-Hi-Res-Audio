@@ -22,7 +22,7 @@ import java.net.URLEncoder
 
 object AiEqPresetGenerator {
     private const val GEMINI_ENDPOINT =
-        "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+        "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent"
 
     suspend fun generatePreset(userPrompt: String, apiKey: String): Result<AiEqResult> =
         withContext(Dispatchers.IO) {
