@@ -9,6 +9,10 @@
 
 Aplikasi Android pemrosesan audio global (**Global Output Mix — Audio Session ID `0`**) berbasis **Kotlin** dan **Jetpack Compose** dengan tema futuristik Neon Glow, Equalizer 30-Band ISO 1/3 oktaf, Limiter anti-pecah, monitoring Hi-Res 24-bit/192kHz, Visualizer bar Post-DSP real-time, serta **AI Smart EQ Preset Generator**.
 
+## Preview Antarmuka Web Mobile
+
+![Tangkapan layar antarmuka aplikasi web pada tampilan mobile](docs/images/mobile-app-preview.png)
+
 ## Spesifikasi Proyek
 
 <!-- AUTO-SYNC:SPECS:START -->
