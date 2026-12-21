@@ -47,7 +47,7 @@ jobs:
             {
               "model": {
                 "name": "gemini-3.5-flash-lite",
-                "maxSessionTurns": -1
+                "maxSessionTurns": 12
               }
             }
           prompt: |
@@ -55,9 +55,14 @@ jobs:
             Instruksi pengguna:
             "${USER_PROMPT}"
 
+            ATURAN HEMAT KUOTA (WAJIB DIPATUHI):
+            - Batas API adalah 15 request per menit. JANGAN membaca file satu per satu secara terpisah.
+            - Gunakan satu perintah shell (run_shell_command) untuk melihat daftar struktur folder sekaligus membaca isi beberapa file penting dalam satu kali jalan.
+            - Selesaikan seluruh tugas maksimal dalam 5 hingga 8 langkah.
+
             Langkah kerja:
-            1. Analisis kode di repositori secara efisien (gunakan pencarian/listing sekaligus agar hemat giliran).
-            2. Jika diminta mengubah kode, buat branch baru, terapkan perubahan, dan buka Pull Request menggunakan perintah gh.
-            3. Jika variabel ISSUE_NUMBER tidak kosong (saat ini bernilai: "${ISSUE_NUMBER}"), tulis jawaban lengkap atau ringkasan tindakanmu sebagai komentar ke Issue/PR #${ISSUE_NUMBER} menggunakan perintah:
+            1. Jalankan perintah shell gabungan untuk memeriksa struktur folder dan membaca file terkait.
+            2. Jika diminta mengubah kode, buat branch baru, terapkan semua perubahan sekaligus, dan buka Pull Request menggunakan perintah gh.
+            3. Jika variabel ISSUE_NUMBER tidak kosong (saat ini bernilai: "${ISSUE_NUMBER}"), tulis ringkasan tindakanmu ke Issue/PR #${ISSUE_NUMBER} menggunakan:
                gh issue comment ${ISSUE_NUMBER} --repo "${REPOSITORY}" --body "<jawaban kamu>"
-            4. Jika ISSUE_NUMBER kosong (dijalankan manual lewat workflow_dispatch), cukup tampilkan jawaban lengkap dan ringkasan tindakanmu di output akhir.
+            4. Jika ISSUE_NUMBER kosong, tampilkan jawaban lengkap dan ringkasan tindakanmu di output akhir.
